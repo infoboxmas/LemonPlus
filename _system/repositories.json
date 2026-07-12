@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "repositories": [
+    {
+      "owner": "infoboxmas",
+      "repo": "LemonPlus-Biblioteca",
+      "branch": "main",
+      "enabled": true,
+      "label": "Biblioteca"
+    },
+    {
+      "owner": "infoboxmas",
+      "repo": "LemonPlus-Minecraft",
+      "branch": "main",
+      "enabled": true,
+      "label": "Minecraft"
+    },
+    {
+      "owner": "infoboxmas",
+      "repo": "LemonPlus-Multimedia",
+      "branch": "main",
+      "enabled": false,
+      "label": "Multimedia"
+    }
+  ]
+}

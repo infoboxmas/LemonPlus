@@ -1,0 +1,4639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LemonPlus V1.0 Release</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   LEMONPLUS V1.0 RELEASE — CSS
+═══════════════════════════════════════════ */
+:root {
+  --bg:#080b10; --surface:#0e1219; --card:#131923;
+  --border:#1e2738; --bh:#2e3d55;
+  --text:#e2e8f4; --muted:#5a6a85; --dim:#3a4a62;
+  --lemon:#facc15; --ok:#34d399; --err:#f87171;
+  --warn:#fb923c; --info:#60a5fa; --purple:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ─────────────────────────────── */
+header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
+  backdrop-filter:blur(18px);border-bottom:1px solid var(--border);
+  padding:0 1.5rem;height:56px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;}
+.logo{font-family:'Space Mono',monospace;font-size:.98rem;font-weight:700;
+  display:flex;align-items:center;gap:8px;}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,#facc15,#fb923c);
+  border-radius:7px;display:grid;place-items:center;font-size:.85rem;}
+.logo-name span{background:linear-gradient(90deg,#facc15,#fb923c);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-ver{font-family:'Space Mono',monospace;font-size:.5rem;font-weight:700;
+  background:var(--border);color:var(--lemon);padding:2px 5px;border-radius:4px;margin-left:2px;}
+.sync-badge{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted);
+  background:var(--surface);border:1px solid var(--border);
+  padding:3px 9px;border-radius:99px;white-space:nowrap;transition:all .3s;}
+.sync-badge.loading{color:var(--lemon);border-color:rgba(250,204,21,.35);animation:blink 1.4s infinite;}
+.sync-badge.ok     {color:var(--ok);  border-color:rgba(52,211,153,.35);}
+.sync-badge.err    {color:var(--err); border-color:rgba(248,113,113,.35);}
+.sync-badge.warn   {color:var(--warn);border-color:rgba(251,146,60,.35);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── LAYOUT ─────────────────────────────── */
+.main{max-width:960px;margin:0 auto;padding:2rem 1.5rem;
+  display:flex;flex-direction:column;gap:1.5rem;}
+
+/* ── PANEL ──────────────────────────────── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.panel-head{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;}
+.panel-head h2{font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;
+  letter-spacing:.4px;color:var(--muted);text-transform:uppercase;}
+.panel-head .tag{font-family:'Space Mono',monospace;font-size:.54rem;font-weight:700;
+  padding:2px 7px;border-radius:99px;background:var(--border);color:var(--dim);margin-left:auto;}
+.panel-body{padding:1.25rem;}
+
+/* ── SUMMARY GRID ───────────────────────── */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:.85rem 1rem;}
+.stat-num{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;
+  color:var(--lemon);line-height:1;}
+.stat-label{font-size:.72rem;color:var(--muted);margin-top:4px;}
+
+/* ── REPO LIST ──────────────────────────── */
+.repo-list{display:flex;flex-direction:column;gap:8px;}
+.repo-row{display:flex;align-items:center;gap:12px;background:var(--card);
+  border:1px solid var(--border);border-radius:9px;padding:.7rem 1rem;transition:border-color .2s;}
+.repo-row:hover{border-color:var(--bh);}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--dim);}
+.dot.pending {background:var(--dim);}
+.dot.loading {background:var(--lemon);animation:pulse-dot 1s infinite;}
+.dot.ok      {background:var(--ok);}
+.dot.warn    {background:var(--warn);}
+.dot.err     {background:var(--err);}
+.dot.disabled{background:var(--border);}
+.dot.cached  {background:var(--purple);}
+@keyframes pulse-dot{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(250,204,21,.5);}
+  50%{opacity:.7;box-shadow:0 0 0 5px rgba(250,204,21,0);}
+}
+.repo-info{flex:1;min-width:0;}
+.repo-label{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.repo-slug{font-family:'Space Mono',monospace;font-size:.56rem;color:var(--muted);margin-top:2px;}
+.repo-badges{display:flex;gap:5px;flex-shrink:0;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.rbadge{font-family:'Space Mono',monospace;font-size:.55rem;font-weight:700;
+  padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.rbadge.status-pending  {background:rgba(90,106,133,.12);color:var(--muted);}
+.rbadge.status-loading  {background:rgba(250,204,21,.1); color:var(--lemon);}
+.rbadge.status-ok       {background:rgba(52,211,153,.1); color:var(--ok);}
+.rbadge.status-warn     {background:rgba(251,146,60,.1); color:var(--warn);}
+.rbadge.status-err      {background:rgba(248,113,113,.1);color:var(--err);}
+.rbadge.status-disabled {background:rgba(30,39,56,.4);   color:var(--dim);}
+.rbadge.status-cached   {background:rgba(167,139,250,.1);color:var(--purple);}
+.rbadge.method-manifest {background:rgba(96,165,250,.1); color:var(--info);}
+.rbadge.method-tree     {background:rgba(74,222,128,.1); color:#4ade80;}
+.rbadge.items-count     {background:rgba(250,204,21,.08);color:var(--lemon);}
+
+/* ── LOG CONSOLE ────────────────────────── */
+.log-console{background:#060810;border-radius:8px;padding:.75rem 1rem;
+  font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted);
+  line-height:1.8;max-height:240px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.log-console::-webkit-scrollbar{width:4px;}
+.log-console::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.log-line{display:block;}
+.log-line.ok  {color:var(--ok);}
+.log-line.err {color:var(--err);}
+.log-line.warn{color:var(--warn);}
+.log-line.info{color:var(--info);}
+.log-line.sys {color:var(--lemon);}
+.log-line.dim {color:var(--dim);}
+
+/* ── ACTIONS ────────────────────────────── */
+.hdr-right{display:flex;gap:6px;align-items:center;}
+.hbtn{font-family:'Space Mono',monospace;font-size:.66rem;font-weight:700;
+  padding:7px 11px;border-radius:7px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;transition:all .18s;}
+.hbtn:hover{color:var(--lemon);border-color:var(--lemon);}
+.hbtn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── STATE MESSAGES ─────────────────────── */
+.state-msg{text-align:center;padding:2rem 1rem;
+  font-family:'Space Mono',monospace;font-size:.68rem;
+  color:var(--muted);line-height:1.8;}
+.state-msg .ico{font-size:1.8rem;display:block;margin-bottom:.5rem;}
+/* ══════════════════════════════════════════
+   FASE 3.1 — BIBLIOTECA UI
+══════════════════════════════════════════ */
+
+/* ── BUSCADOR ───────────────────────────── */
+.search-wrap{
+  position:relative; flex:1; min-width:0; max-width:520px;
+}
+.search-wrap::before{
+  content:'🔍';
+  position:absolute; left:11px; top:50%; transform:translateY(-50%);
+  font-size:.85rem; pointer-events:none; opacity:.5;
+  line-height:1;
+}
+#searchInput{
+  width:100%; height:36px;
+  background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:8px;
+  padding:0 1rem 0 2.2rem;
+  font-family:'DM Sans',sans-serif; font-size:.85rem;
+  outline:none; transition:border-color .2s, box-shadow .2s;
+}
+#searchInput::placeholder{ color:var(--dim); }
+#searchInput:focus{
+  border-color:rgba(250,204,21,.4);
+  box-shadow:0 0 0 3px rgba(250,204,21,.07);
+}
+
+/* ── TOOLBAR (search + counter) ──────────── */
+.lib-toolbar{
+  display:flex; align-items:center; gap:10px;
+  padding:.85rem 1.25rem;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.results-count{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem; font-weight:700;
+  color:var(--muted); white-space:nowrap;
+  margin-left:auto;
+}
+.results-count span{ color:var(--lemon); }
+
+/* ── CATEGORÍAS ─────────────────────────── */
+.cats-wrap{
+  display:flex; gap:6px; align-items:center;
+  padding:.75rem 1.25rem;
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+  scrollbar-width:none;
+  flex-wrap:wrap;
+}
+.cats-wrap::-webkit-scrollbar{ display:none; }
+.cat-btn{
+  font-family:'Space Mono',monospace;
+  font-size:.6rem; font-weight:700;
+  padding:4px 11px; border-radius:99px;
+  border:1px solid var(--border);
+  background:transparent; color:var(--muted);
+  cursor:pointer; white-space:nowrap;
+  transition:all .15s; flex-shrink:0;
+}
+.cat-btn:hover{ border-color:var(--bh); color:var(--text); }
+.cat-btn.active{
+  background:rgba(250,204,21,.12);
+  border-color:rgba(250,204,21,.4);
+  color:var(--lemon);
+}
+.cat-btn .cat-count{
+  opacity:.55; font-size:.55rem;
+  margin-left:4px;
+}
+
+/* ── CARD GRID ──────────────────────────── */
+.lib-grid-wrap{ padding:1.25rem; }
+.lib-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+@media(max-width:900px){ .lib-grid{ grid-template-columns:repeat(3,1fr); gap:12px; } }
+@media(max-width:580px){ .lib-grid{ grid-template-columns:repeat(2,1fr); gap:10px; } }
+@media(max-width:360px){ .lib-grid{ grid-template-columns:1fr; } }
+
+/* ── FADE-IN ─────────────────────────────── */
+@keyframes cardIn{
+  from{ opacity:0; transform:translateY(9px); }
+  to  { opacity:1; transform:translateY(0);   }
+}
+
+/* ── CARD ───────────────────────────────── */
+.lib-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:11px;
+  overflow:hidden;
+  cursor:pointer;
+  display:flex; flex-direction:column;
+  transition:border-color .2s, transform .18s, box-shadow .2s;
+  animation:cardIn .24s ease both;
+  will-change:transform, opacity;
+}
+.lib-card:hover{
+  border-color:var(--bh);
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(0,0,0,.45);
+}
+.lib-card:hover .card-thumb img.img-loaded{
+  transform:scale(1.05);
+}
+
+/* ── THUMBNAIL ──────────────────────────── */
+.card-thumb{
+  position:relative;
+  aspect-ratio:4/3;
+  background:var(--surface);
+  overflow:hidden;
+  flex-shrink:0;
+}
+/* Shimmer overlay while image is fetching */
+.card-thumb.thumb-loading::after{
+  content:'';
+  position:absolute; inset:0; z-index:2;
+  background:linear-gradient(90deg,
+    var(--border) 25%, var(--bh) 50%, var(--border) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s infinite;
+  pointer-events:none;
+}
+.card-thumb img{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .3s ease, transform .4s ease;
+  z-index:3;
+}
+.card-thumb img.img-loaded{ opacity:1; }
+/* Icon placeholder — always rendered, hidden by image when it loads */
+.thumb-ph{
+  position:absolute; inset:0; z-index:1;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.5rem; line-height:1;
+  opacity:.35; user-select:none; pointer-events:none;
+}
+/* Category color stripe */
+.card-stripe{
+  position:absolute; top:0; left:0; right:0;
+  height:3px; z-index:4;
+}
+
+/* ── CARD BODY ──────────────────────────── */
+.card-body{
+  padding:.8rem .9rem;
+  display:flex; flex-direction:column; gap:6px;
+  flex:1; min-height:0;
+}
+.card-name{
+  font-size:.83rem; font-weight:600;
+  line-height:1.35;
+  display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden;
+  color:var(--text);
+}
+.card-desc{
+  font-size:.72rem; color:var(--muted);
+  line-height:1.45;
+  display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden;
+}
+/* Category + subcategory */
+.card-cats{
+  display:flex; align-items:center; gap:5px;
+  flex-wrap:wrap; margin-top:1px;
+}
+.card-cat-pill{
+  font-family:'Space Mono',monospace;
+  font-size:.52rem; font-weight:700;
+  padding:2px 7px; border-radius:99px;
+  white-space:nowrap; flex-shrink:0;
+}
+.card-sub-label{
+  font-size:.68rem; color:var(--muted);
+  white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; max-width:120px;
+}
+/* Badge row — tipo / formato / plataforma */
+.card-badges{
+  display:flex; gap:4px;
+  flex-wrap:wrap;
+  margin-top:auto; padding-top:7px;
+  border-top:1px solid rgba(30,39,56,.6);
+}
+.cbadge{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem; font-weight:700;
+  letter-spacing:.3px;
+  padding:2px 6px; border-radius:4px;
+  white-space:nowrap; line-height:1.5;
+}
+/* cbadge-type: colored by type  (applied inline) */
+/* cbadge-fmt:  neutral           */
+.cbadge-fmt{ background:rgba(58,74,98,.55); color:var(--dim); }
+/* cbadge-plat: colored by platform (applied inline) */
+
+/* ── SKELETON ───────────────────────────── */
+@keyframes shimmer{
+  0%  { background-position:200% 0; }
+  100%{ background-position:-200% 0; }
+}
+.skeleton-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px; overflow:hidden;
+}
+.skel-thumb{
+  aspect-ratio:4/3;
+  background:linear-gradient(90deg,
+    var(--border) 25%, var(--bh) 50%, var(--border) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s infinite;
+}
+.skel-body{ padding:.65rem .75rem; display:flex; flex-direction:column; gap:7px; }
+.skel-line{
+  height:9px; border-radius:4px;
+  background:linear-gradient(90deg,
+    var(--border) 25%, var(--bh) 50%, var(--border) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s infinite;
+}
+.skel-line.w80{ width:80%; }
+.skel-line.w55{ width:55%; }
+.skel-line.w40{ width:40%; }
+
+/* ── EMPTY STATE ────────────────────────── */
+.lib-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:3.5rem 1rem;
+  display:flex; flex-direction:column;
+  align-items:center; gap:.6rem;
+}
+.lib-empty .ico{ font-size:2.2rem; line-height:1; }
+.lib-empty .ttl{
+  font-family:'Space Mono',monospace;
+  font-size:.75rem; font-weight:700;
+  color:var(--muted);
+}
+.lib-empty .sub-txt{
+  font-size:.78rem; color:var(--dim);
+}
+
+/* ══════════════════════════════════════════
+   FASE 3.3 — FILTROS AVANZADOS + PAGINACIÓN
+══════════════════════════════════════════ */
+
+/* ── SORT SELECT ────────────────────────── */
+.sort-select{
+  font-family:'Space Mono',monospace; font-size:.62rem;
+  background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:7px;
+  padding:5px 10px; outline:none; cursor:pointer;
+  transition:border-color .2s; flex-shrink:0;
+  -webkit-appearance:none; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235a6a85'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 8px center; padding-right:22px;
+}
+.sort-select:focus{ border-color:rgba(250,204,21,.4); }
+.sort-select option{ background:var(--surface); }
+
+/* ── FILTROS DE TIPO ────────────────────── */
+.types-wrap{
+  display:flex; gap:5px; align-items:center;
+  padding:.55rem 1.25rem; border-bottom:1px solid var(--border);
+  overflow-x:auto; scrollbar-width:none; flex-wrap:wrap;
+}
+.types-wrap::-webkit-scrollbar{ display:none; }
+.type-btn{
+  font-family:'Space Mono',monospace; font-size:.57rem; font-weight:700;
+  padding:3px 10px; border-radius:6px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); cursor:pointer;
+  white-space:nowrap; transition:all .15s; flex-shrink:0;
+  display:flex; align-items:center; gap:4px;
+}
+.type-btn:hover{ border-color:var(--bh); color:var(--text); }
+.type-btn.active{ background:rgba(250,204,21,.1); border-color:rgba(250,204,21,.4); color:var(--lemon); }
+.type-btn .t-ico{ font-size:.8rem; line-height:1; }
+.type-btn .t-cnt{ opacity:.5; font-size:.52rem; }
+
+/* ── BARRA DE ESTADO ────────────────────── */
+.counter-bar{
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:7px;
+  padding:.6rem 1.25rem; min-height:38px;
+  border-bottom:1px solid var(--border);
+  background:rgba(6,8,16,.35);
+}
+.counter-text{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem; color:var(--muted); white-space:nowrap;
+}
+.counter-text strong{ color:var(--lemon); }
+.active-chips{ display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.a-chip{
+  font-family:'Space Mono',monospace; font-size:.53rem; font-weight:700;
+  padding:2px 8px; border-radius:99px;
+  background:rgba(250,204,21,.1); border:1px solid rgba(250,204,21,.25); color:var(--lemon);
+  display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+}
+.a-chip-x{ cursor:pointer; opacity:.55; font-size:.7rem; transition:opacity .15s; }
+.a-chip-x:hover{ opacity:1; }
+
+/* ── PAGINACIÓN ─────────────────────────── */
+.pagination-wrap{
+  display:flex; align-items:center; justify-content:center;
+  gap:8px; padding:1rem 1.25rem; border-top:1px solid var(--border);
+}
+.pg-btn{
+  font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
+  padding:6px 13px; border-radius:7px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); cursor:pointer;
+  transition:all .15s; white-space:nowrap;
+}
+.pg-btn:hover:not(:disabled){ color:var(--lemon); border-color:rgba(250,204,21,.4); }
+.pg-btn:disabled{ opacity:.28; cursor:not-allowed; }
+.pg-nums{ display:flex; gap:3px; align-items:center; }
+.pg-num{
+  font-family:'Space Mono',monospace; font-size:.58rem; font-weight:700;
+  min-width:26px; height:26px; padding:0 4px;
+  border-radius:6px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); cursor:pointer;
+  transition:all .15s; display:flex; align-items:center; justify-content:center;
+}
+.pg-num:hover{ color:var(--text); border-color:var(--bh); }
+.pg-num.pg-active{ background:rgba(250,204,21,.12); border-color:rgba(250,204,21,.4); color:var(--lemon); cursor:default; }
+.pg-num.pg-dots{ border:none; color:var(--dim); cursor:default; pointer-events:none; }
+
+/* ── LIMPIAR FILTROS ────────────────────── */
+.clear-btn{
+  font-family:'Space Mono',monospace; font-size:.62rem; font-weight:700;
+  padding:6px 16px; border-radius:7px;
+  border:1px solid rgba(250,204,21,.35); background:rgba(250,204,21,.08); color:var(--lemon);
+  cursor:pointer; transition:all .15s; margin-top:8px;
+}
+.clear-btn:hover{ background:rgba(250,204,21,.16); border-color:rgba(250,204,21,.5); }
+
+/* ══════════════════════════════════════════
+   FASE 3.4 — MODAL + TOAST
+══════════════════════════════════════════ */
+
+/* ── MODAL OVERLAY ──────────────────────── */
+.lp-modal{
+  position:fixed; inset:0; z-index:900;
+  display:flex; align-items:center; justify-content:center;
+  padding:1rem;
+}
+.lp-modal.hidden{ display:none; }
+.modal-bd{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  cursor:pointer;
+}
+.modal-box{
+  position:relative; z-index:901;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  width:100%; max-width:680px;
+  max-height:90vh;
+  display:flex; flex-direction:column;
+  animation:mdIn .22s cubic-bezier(.18,.89,.32,1.1);
+  box-shadow:0 28px 80px rgba(0,0,0,.65);
+}
+.modal-box.md-out{
+  animation:mdOut .18s ease forwards;
+  pointer-events:none;
+}
+@keyframes mdIn  { from{opacity:0;transform:scale(.93) translateY(12px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes mdOut { from{opacity:1;transform:scale(1) translateY(0)} to{opacity:0;transform:scale(.93) translateY(12px)} }
+
+/* Scroll area */
+.modal-scroll{
+  overflow-y:auto; flex:1; min-height:0;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.modal-scroll::-webkit-scrollbar{ width:4px; }
+.modal-scroll::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
+
+/* Close button */
+.md-close{
+  position:absolute; top:12px; right:12px; z-index:10;
+  width:32px; height:32px; border-radius:99px;
+  border:1px solid var(--border); background:var(--card);
+  color:var(--muted); font-size:.95rem; line-height:1;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.md-close:hover{ border-color:var(--bh); color:var(--text); background:var(--surface); }
+.md-close:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
+
+/* ── MODAL HERO ─────────────────────────── */
+.md-hero{
+  display:flex; gap:1.1rem; padding:1.4rem 1.4rem 1rem;
+  align-items:flex-start;
+}
+.md-thumb{
+  width:96px; height:96px; border-radius:10px;
+  overflow:hidden; flex-shrink:0;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; font-size:2.4rem;
+}
+.md-thumb img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; opacity:0; transition:opacity .3s;
+}
+.md-thumb img.md-img-loaded{ opacity:1; }
+.md-thumb-icon{
+  position:absolute; inset:0; display:flex;
+  align-items:center; justify-content:center;
+  font-size:2.2rem; opacity:.4;
+}
+.md-hero-body{ flex:1; min-width:0; padding-right:36px; }
+.md-title{
+  font-size:1.05rem; font-weight:700; line-height:1.35;
+  color:var(--text); margin-bottom:.4rem;
+}
+.md-desc{
+  font-size:.78rem; color:var(--muted); line-height:1.5;
+  margin-bottom:.65rem;
+  display:-webkit-box; -webkit-line-clamp:3;
+  -webkit-box-orient:vertical; overflow:hidden;
+}
+.md-hero-badges{ display:flex; gap:5px; flex-wrap:wrap; }
+
+/* ── MODAL SECTIONS ─────────────────────── */
+.md-section{
+  padding:.9rem 1.4rem;
+  border-top:1px solid var(--border);
+}
+.md-section-title{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem; font-weight:700; letter-spacing:.5px;
+  color:var(--dim); text-transform:uppercase;
+  margin-bottom:.65rem;
+}
+
+/* Meta key/value grid */
+.md-meta{
+  display:grid; grid-template-columns:auto 1fr; gap:6px 14px;
+  align-items:baseline;
+}
+.mk{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem; font-weight:700; color:var(--dim);
+  white-space:nowrap;
+}
+.mv{
+  font-size:.78rem; color:var(--text); line-height:1.4;
+  word-break:break-word;
+}
+.mv.mv-muted{ color:var(--muted); }
+.mv-mono{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem; word-break:break-all;
+}
+
+/* Tags */
+.md-tags{ display:flex; gap:5px; flex-wrap:wrap; }
+.md-tag{
+  font-family:'Space Mono',monospace; font-size:.55rem; font-weight:700;
+  padding:2px 9px; border-radius:99px;
+  background:var(--card); border:1px solid var(--border); color:var(--muted);
+}
+.md-tag-empty{ opacity:.35; }
+
+/* URL display */
+.md-url{
+  font-family:'Space Mono',monospace; font-size:.6rem; color:var(--info);
+  word-break:break-all; background:var(--card);
+  border:1px solid var(--border); border-radius:7px;
+  padding:.55rem .8rem; line-height:1.55;
+}
+
+/* ── MODAL ACTIONS ──────────────────────── */
+.md-actions{
+  display:flex; gap:7px; flex-wrap:wrap;
+  padding:1rem 1.4rem;
+  border-top:1px solid var(--border);
+  border-radius:0 0 16px 16px;
+  background:rgba(6,8,16,.35);
+}
+.md-btn{
+  font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
+  padding:7px 13px; border-radius:8px; cursor:pointer;
+  transition:all .15s; white-space:nowrap; flex-shrink:0;
+  display:flex; align-items:center; gap:5px;
+}
+.md-btn:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
+.md-btn-primary{
+  background:rgba(250,204,21,.12);
+  border:1px solid rgba(250,204,21,.35); color:var(--lemon);
+}
+.md-btn-primary:hover{ background:rgba(250,204,21,.2); border-color:rgba(250,204,21,.55); }
+.md-btn-ghost{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+}
+.md-btn-ghost:hover{ border-color:var(--bh); color:var(--text); }
+.md-btn-fav{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+  margin-left:auto;
+}
+.md-btn-fav:hover{ border-color:rgba(248,113,113,.4); color:var(--err); }
+.md-btn-fav.is-fav{
+  border-color:rgba(248,113,113,.4); color:var(--err);
+  background:rgba(248,113,113,.08);
+}
+
+/* Responsive — mobile full-screen */
+@media(max-width:540px){
+  .lp-modal{ padding:0; align-items:flex-end; }
+  .modal-box{ max-width:100%; border-radius:18px 18px 0 0; max-height:92vh; }
+  .md-actions{ border-radius:0; }
+  .md-hero{ flex-direction:column; align-items:center; text-align:center; gap:.75rem; }
+  .md-hero-badges{ justify-content:center; }
+  .md-hero-body{ padding-right:0; }
+  .md-thumb{ width:80px; height:80px; }
+}
+
+/* ── TOAST SYSTEM ───────────────────────── */
+#toastContainer{
+  position:fixed; bottom:1.5rem; right:1.5rem;
+  z-index:2000; display:flex; flex-direction:column;
+  gap:8px; pointer-events:none;
+  max-width:340px;
+}
+.lp-toast{
+  pointer-events:auto;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:10px; padding:.6rem .9rem;
+  display:flex; align-items:flex-start; gap:9px;
+  min-width:220px;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+  animation:tIn .2s ease; cursor:pointer;
+}
+.lp-toast.t-out{ animation:tOut .2s ease forwards; pointer-events:none; }
+.lp-toast.success{ border-color:rgba(52,211,153,.4); }
+.lp-toast.error  { border-color:rgba(248,113,113,.45); }
+.lp-toast.warn   { border-color:rgba(251,146,60,.4); }
+.lp-toast.info   { border-color:rgba(96,165,250,.4); }
+.t-ico{ font-size:.9rem; line-height:1.5; flex-shrink:0; }
+.t-ico.success{ color:var(--ok); }
+.t-ico.error  { color:var(--err); }
+.t-ico.warn   { color:var(--warn); }
+.t-ico.info   { color:var(--info); }
+.t-msg{ font-size:.78rem; color:var(--text); line-height:1.4; flex:1; }
+@keyframes tIn  { from{opacity:0;transform:translateX(18px)} to{opacity:1;transform:translateX(0)} }
+@keyframes tOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(18px)} }
+
+/* Accessibility */
+body.modal-open{ overflow:hidden; }
+*:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
+
+/* ══════════════════════════════════════════
+   FASE 4.0 — INTERACCIÓN, FAVORITOS,
+              HISTORIAL, RECIENTES
+══════════════════════════════════════════ */
+
+/* ── BARRA FILTROS RÁPIDOS ───────────────── */
+.quick-bar{
+  display:flex; gap:6px; align-items:center;
+  padding:.5rem 1.25rem;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.qf-btn{
+  font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
+  padding:4px 11px; border-radius:7px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); cursor:pointer;
+  white-space:nowrap; transition:all .18s;
+  display:flex; align-items:center; gap:5px;
+}
+.qf-btn:hover{ border-color:var(--bh); color:var(--text); }
+.qf-btn.qf-active{
+  background:rgba(250,204,21,.1); border-color:rgba(250,204,21,.4); color:var(--lemon);
+}
+.qf-btn.qf-fav-active{
+  background:rgba(248,113,113,.1); border-color:rgba(248,113,113,.4); color:var(--err);
+}
+.qf-count{
+  font-size:.52rem; opacity:.6;
+  background:var(--border); padding:1px 5px; border-radius:99px;
+}
+.qf-btn.qf-active .qf-count,
+.qf-btn.qf-fav-active .qf-count{ opacity:.85; background:transparent; }
+
+/* ── BOTÓN FAVORITO EN TARJETA ───────────── */
+.card-fav-btn{
+  position:absolute; top:7px; right:7px; z-index:5;
+  width:26px; height:26px; border-radius:99px;
+  background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12);
+  color:var(--muted); font-size:.82rem; line-height:1;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  opacity:0; transition:opacity .18s, transform .15s, background .18s;
+}
+.lib-card:hover .card-fav-btn{ opacity:1; }
+.card-fav-btn.is-fav{
+  opacity:1; color:#f87171;
+  background:rgba(248,113,113,.2); border-color:rgba(248,113,113,.4);
+}
+.card-fav-btn:hover{ transform:scale(1.12); }
+
+/* ── ANIMACIÓN ESTRELLA ─────────────────── */
+@keyframes starPop{
+  0%  { transform:scale(1)    rotate(0deg); }
+  30% { transform:scale(1.45) rotate(-15deg); }
+  60% { transform:scale(.85)  rotate(8deg); }
+  80% { transform:scale(1.1)  rotate(-3deg); }
+  100%{ transform:scale(1)    rotate(0deg); }
+}
+.star-pop{ animation:starPop .38s cubic-bezier(.36,.07,.19,.97) both; }
+
+/* ── BOTÓN DESCARGAR EN MODAL ─────────────── */
+.md-btn-download{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+}
+.md-btn-download:hover{ border-color:var(--info); color:var(--info); }
+
+/* ══════════════════════════════════════════
+   FASE 4.1 — ITEMVIEWER
+   Visor completo de items de la biblioteca.
+   Prefijo: iv- (todos los selectores nuevos)
+══════════════════════════════════════════ */
+
+/* ── OVERLAY ────────────────────────────── */
+.lp-viewer{
+  position:fixed; inset:0; z-index:1000;
+  display:flex; align-items:center; justify-content:center;
+  padding:1rem;
+}
+.lp-viewer.iv-hidden{ display:none; }
+
+/* Backdrop con blur */
+.iv-backdrop{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.82);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  cursor:pointer;
+}
+
+/* ── BOX ────────────────────────────────── */
+.iv-box{
+  position:relative; z-index:1001;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  width:100%; max-width:780px;
+  max-height:92vh;
+  display:flex; flex-direction:column;
+  box-shadow:0 32px 96px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04);
+  animation:ivIn .26s cubic-bezier(.16,.72,.35,1.1) both;
+  overflow:hidden;
+}
+.iv-box.iv-closing{
+  animation:ivOut .2s ease forwards;
+  pointer-events:none;
+}
+
+@keyframes ivIn {
+  from{ opacity:0; transform:scale(.91) translateY(18px); }
+  to  { opacity:1; transform:scale(1)   translateY(0);    }
+}
+@keyframes ivOut{
+  from{ opacity:1; transform:scale(1)   translateY(0);    }
+  to  { opacity:0; transform:scale(.91) translateY(18px); }
+}
+
+/* ── CERRAR ─────────────────────────────── */
+.iv-close{
+  position:absolute; top:13px; right:13px; z-index:10;
+  width:34px; height:34px; border-radius:99px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(0,0,0,.45);
+  color:#9aabb8; font-size:1rem; line-height:1;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background .18s, color .18s, border-color .18s;
+  backdrop-filter:blur(6px);
+}
+.iv-close:hover{ background:rgba(248,113,113,.2); border-color:rgba(248,113,113,.4); color:var(--err); }
+.iv-close:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
+
+/* ── SCROLL CONTAINER ───────────────────── */
+.iv-scroll{
+  overflow-y:auto; flex:1; min-height:0;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.iv-scroll::-webkit-scrollbar{ width:4px; }
+.iv-scroll::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
+
+/* ── HERO ───────────────────────────────── */
+.iv-hero{
+  position:relative;
+  height:240px; flex-shrink:0;
+  background:var(--card); overflow:hidden;
+}
+.iv-hero-img{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  opacity:0; transition:opacity .4s ease;
+  z-index:1;
+}
+.iv-hero-img.iv-img-loaded{ opacity:1; }
+
+/* Placeholder / icono de fondo */
+.iv-hero-ph{
+  position:absolute; inset:0; z-index:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:5rem; opacity:.12; user-select:none;
+}
+
+/* Gradiente sobre la imagen */
+.iv-hero-gradient{
+  position:absolute; inset:0; z-index:2;
+  background:linear-gradient(to top, rgba(8,11,16,1) 0%, rgba(8,11,16,.55) 45%, rgba(8,11,16,0) 80%);
+}
+
+/* Stripe de categoría en parte superior */
+.iv-hero-stripe{
+  position:absolute; top:0; left:0; right:0; height:4px; z-index:3;
+}
+
+/* Overlay de info sobre la imagen */
+.iv-hero-overlay{
+  position:absolute; bottom:0; left:0; right:0; z-index:3;
+  padding:1rem 1.4rem 1.1rem;
+}
+.iv-hero-type{
+  display:flex; align-items:center; gap:7px; margin-bottom:.45rem;
+}
+.iv-type-icon{ font-size:1.5rem; line-height:1; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+.iv-type-label{
+  font-family:'Space Mono',monospace; font-size:.58rem; font-weight:700;
+  letter-spacing:.5px; color:rgba(255,255,255,.55); text-transform:uppercase;
+}
+.iv-hero-title{
+  font-size:1.18rem; font-weight:700; line-height:1.3;
+  color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+
+/* ── CUERPO ─────────────────────────────── */
+.iv-body{ padding:0; }
+
+/* Descripción bajo el hero */
+.iv-desc{
+  padding:.9rem 1.4rem .2rem;
+  font-size:.82rem; color:var(--muted); line-height:1.6;
+  display:-webkit-box; -webkit-line-clamp:3;
+  -webkit-box-orient:vertical; overflow:hidden;
+  border-bottom:1px solid rgba(30,39,56,.5);
+  padding-bottom:.9rem;
+}
+
+/* Badges rápidos */
+.iv-badges{
+  display:flex; gap:5px; flex-wrap:wrap;
+  padding:.7rem 1.4rem;
+  border-bottom:1px solid var(--border);
+}
+.iv-badge{
+  font-family:'Space Mono',monospace; font-size:.54rem; font-weight:700;
+  padding:3px 9px; border-radius:6px;
+  white-space:nowrap; line-height:1.5;
+}
+.iv-badge-cat  { }  /* color inline */
+.iv-badge-type { }  /* color inline */
+.iv-badge-fmt  { background:rgba(58,74,98,.5); color:var(--dim); }
+.iv-badge-plat { }  /* color inline */
+.iv-badge-repo { background:rgba(30,39,56,.7); color:var(--muted); }
+
+/* ── SECCIONES ──────────────────────────── */
+.iv-section{
+  padding:.85rem 1.4rem;
+  border-bottom:1px solid rgba(30,39,56,.5);
+}
+.iv-section:last-of-type{ border-bottom:none; }
+.iv-section-title{
+  font-family:'Space Mono',monospace;
+  font-size:.57rem; font-weight:700; letter-spacing:.5px;
+  color:var(--dim); text-transform:uppercase;
+  margin-bottom:.65rem;
+}
+
+/* Meta grid — 2 columnas key/value */
+.iv-meta{
+  display:grid; grid-template-columns:auto 1fr; gap:6px 16px;
+  align-items:baseline;
+}
+.iv-key{
+  font-family:'Space Mono',monospace;
+  font-size:.57rem; font-weight:700; color:var(--dim);
+  white-space:nowrap;
+}
+.iv-val{
+  font-size:.78rem; color:var(--text); line-height:1.45; word-break:break-word;
+}
+.iv-val.iv-empty{ color:var(--dim); font-style:italic; }
+.iv-val-mono{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem; word-break:break-all; color:var(--muted);
+}
+
+/* Tags */
+.iv-tags{ display:flex; gap:5px; flex-wrap:wrap; }
+.iv-tag{
+  font-family:'Space Mono',monospace; font-size:.55rem; font-weight:700;
+  padding:2px 9px; border-radius:99px;
+  background:var(--card); border:1px solid var(--border); color:var(--muted);
+}
+.iv-tag-empty{ opacity:.35; font-style:italic; }
+
+/* URL */
+.iv-url{
+  font-family:'Space Mono',monospace; font-size:.58rem; color:var(--info);
+  word-break:break-all; line-height:1.6;
+  background:rgba(6,8,16,.6); border:1px solid var(--border);
+  border-radius:8px; padding:.6rem .85rem;
+}
+
+/* ── ACCIONES ───────────────────────────── */
+.iv-actions{
+  display:flex; gap:7px; flex-wrap:wrap;
+  padding:1rem 1.4rem;
+  border-top:1px solid var(--border);
+  background:rgba(6,8,16,.4);
+  position:sticky; bottom:0;
+}
+.iv-btn{
+  font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
+  padding:8px 14px; border-radius:8px; cursor:pointer;
+  transition:all .16s; white-space:nowrap;
+  display:flex; align-items:center; gap:5px;
+  line-height:1;
+}
+.iv-btn:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
+
+.iv-btn-primary{
+  background:rgba(250,204,21,.12);
+  border:1px solid rgba(250,204,21,.35); color:var(--lemon);
+}
+.iv-btn-primary:hover:not(:disabled){ background:rgba(250,204,21,.22); border-color:rgba(250,204,21,.55); }
+
+.iv-btn-secondary{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+}
+.iv-btn-secondary:hover:not(:disabled){ border-color:var(--bh); color:var(--text); }
+
+.iv-btn-dl{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+}
+.iv-btn-dl:hover:not(:disabled){ border-color:var(--info); color:var(--info); }
+
+.iv-btn-fav{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+  margin-left:auto;
+}
+.iv-btn-fav:hover:not(:disabled){ border-color:rgba(248,113,113,.4); color:var(--err); }
+.iv-btn-fav.iv-is-fav{
+  border-color:rgba(248,113,113,.4); color:var(--err);
+  background:rgba(248,113,113,.08);
+}
+.iv-btn-close{
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+}
+.iv-btn-close:hover{ border-color:var(--bh); color:var(--text); }
+.iv-btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media(max-width:580px){
+  .lp-viewer{ padding:0; align-items:flex-end; }
+  .iv-box{ border-radius:20px 20px 0 0; max-height:95vh; }
+  .iv-hero{ height:180px; }
+  .iv-hero-title{ font-size:1rem; }
+  .iv-actions{ border-radius:0; padding:.85rem 1rem; gap:6px; }
+  .iv-btn{ font-size:.55rem; padding:7px 10px; }
+  .iv-meta{ gap:5px 10px; }
+  .iv-val{ font-size:.74rem; }
+}
+
+/* ══════════════════════════════════════════
+   FASE 5 — LAYOUT SIDEBAR + NAVEGACIÓN
+══════════════════════════════════════════ */
+
+/* ── PANEL-HEAD con toggle ───────────────── */
+.panel-head-row{
+  display:flex; align-items:center; gap:8px; flex:1;
+}
+.sidebar-toggle-btn{
+  font-family:'Space Mono',monospace; font-size:.58rem; font-weight:700;
+  padding:4px 10px; border-radius:6px;
+  border:1px solid var(--border); background:transparent; color:var(--muted);
+  cursor:pointer; transition:all .15s; margin-left:auto;
+  display:none; /* visible solo en móvil */
+}
+.sidebar-toggle-btn:hover{ border-color:var(--bh); color:var(--text); }
+@media(max-width:899px){ .sidebar-toggle-btn{ display:flex; align-items:center; gap:5px; } }
+
+/* ── LAYOUT PRINCIPAL ────────────────────── */
+.lib-layout{
+  display:flex; align-items:flex-start;
+  border-top:1px solid var(--border);
+}
+
+/* ── SIDEBAR ─────────────────────────────── */
+.lib-sidebar{
+  width:230px; flex-shrink:0;
+  border-right:1px solid var(--border);
+  min-height:200px;
+  background:rgba(6,8,16,.35);
+  max-height:calc(100vh - 140px);
+  overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+  transition:width .22s ease, opacity .22s ease;
+}
+.lib-sidebar::-webkit-scrollbar{ width:3px; }
+.lib-sidebar::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
+
+/* Sidebar oculto en móvil por defecto */
+@media(max-width:899px){
+  .lib-sidebar{ display:none; width:100%; border-right:none; border-bottom:1px solid var(--border); max-height:320px; }
+  .lib-sidebar.sb-open{ display:block; }
+  .lib-layout{ flex-direction:column; }
+}
+
+/* ── SIDEBAR INTERNOS ────────────────────── */
+.sb-header{
+  padding:.65rem .9rem .4rem;
+  font-family:'Space Mono',monospace; font-size:.56rem;
+  font-weight:700; letter-spacing:.4px;
+  color:var(--dim); text-transform:uppercase;
+  border-bottom:1px solid rgba(30,39,56,.4);
+}
+
+/* Botón "Todos" del sidebar */
+.sb-all{
+  display:flex; align-items:center; gap:8px;
+  padding:.55rem .85rem; cursor:pointer;
+  transition:background .15s;
+  border-bottom:1px solid rgba(30,39,56,.25);
+  font-size:.8rem; font-weight:600; color:var(--muted);
+}
+.sb-all:hover{ background:rgba(255,255,255,.03); color:var(--text); }
+.sb-all.sb-active{ background:rgba(250,204,21,.07); color:var(--lemon); }
+.sb-all-ico{ font-size:1rem; flex-shrink:0; }
+.sb-all-name{ flex:1; }
+.sb-all-count{
+  font-family:'Space Mono',monospace; font-size:.52rem;
+  background:var(--border); color:var(--dim);
+  padding:1px 6px; border-radius:99px; flex-shrink:0;
+}
+.sb-all.sb-active .sb-all-count{ background:rgba(250,204,21,.15); color:var(--lemon); }
+
+/* Categoría en sidebar */
+.sb-cat{
+  display:flex; align-items:center; gap:8px;
+  padding:.55rem .85rem; cursor:pointer;
+  transition:background .15s; position:relative;
+}
+.sb-cat:hover{ background:rgba(255,255,255,.03); }
+.sb-cat.sb-active{ background:rgba(255,255,255,.04); }
+.sb-cat-stripe{
+  position:absolute; left:0; top:0; bottom:0; width:2px;
+  border-radius:0 2px 2px 0; opacity:0; transition:opacity .15s;
+}
+.sb-cat.sb-active .sb-cat-stripe{ opacity:1; }
+.sb-cat-ico{ font-size:1rem; flex-shrink:0; line-height:1; }
+.sb-cat-name{
+  flex:1; font-size:.78rem; font-weight:600;
+  color:var(--muted); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+  transition:color .15s;
+}
+.sb-cat:hover .sb-cat-name{ color:var(--text); }
+.sb-cat.sb-active .sb-cat-name{ color:var(--text); }
+.sb-cat-count{
+  font-family:'Space Mono',monospace; font-size:.52rem;
+  background:var(--border); color:var(--dim);
+  padding:1px 6px; border-radius:99px; flex-shrink:0;
+}
+.sb-cat.sb-active .sb-cat-count{ color:var(--text); }
+.sb-cat-arrow{
+  font-size:.55rem; color:var(--dim); flex-shrink:0;
+  transition:transform .18s;
+  display:none; /* solo visible cuando hay subcats */
+}
+.has-subs .sb-cat-arrow{ display:block; }
+.sb-cat.sb-cat-open .sb-cat-arrow{ transform:rotate(90deg); }
+
+/* Subcategorías */
+.sb-subs{
+  display:none;
+  border-bottom:1px solid rgba(30,39,56,.25);
+}
+.sb-subs.sb-subs-open{ display:block; }
+.sb-sub{
+  display:flex; align-items:center; gap:6px;
+  padding:.42rem .85rem .42rem 2.2rem;
+  cursor:pointer; transition:background .14s;
+  font-size:.74rem; color:var(--muted);
+}
+.sb-sub:hover{ background:rgba(255,255,255,.025); color:var(--text); }
+.sb-sub.sb-active{ background:rgba(255,255,255,.035); color:var(--text); font-weight:600; }
+.sb-sub-dot{
+  width:5px; height:5px; border-radius:50%;
+  flex-shrink:0; opacity:.45;
+}
+.sb-sub.sb-active .sb-sub-dot{ opacity:1; }
+.sb-sub-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sb-sub-count{
+  font-family:'Space Mono',monospace; font-size:.5rem;
+  color:var(--dim); flex-shrink:0;
+}
+
+/* Sidebar vacío */
+.sb-empty{
+  padding:1.5rem .85rem;
+  font-family:'Space Mono',monospace; font-size:.6rem;
+  color:var(--dim); text-align:center; line-height:2;
+}
+
+/* ── ZONA PRINCIPAL ──────────────────────── */
+.lib-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+
+/* Grid con más columnas cuando hay sidebar */
+.lib-main .lib-grid{
+  grid-template-columns:repeat(5,1fr);
+}
+@media(max-width:1200px){ .lib-main .lib-grid{ grid-template-columns:repeat(4,1fr); } }
+@media(max-width:900px) { .lib-main .lib-grid{ grid-template-columns:repeat(3,1fr); } }
+@media(max-width:580px) { .lib-main .lib-grid{ grid-template-columns:repeat(2,1fr); } }
+
+/* ── CHIPS DE CATEGORÍAS: ocultar en desktop con sidebar ── */
+@media(min-width:900px){ .lib-main .cats-wrap{ display:none; } }
+
+/* ══════════════════════════════════════════
+   FASE 6 — OPTIMIZACIÓN + PRODUCCIÓN
+══════════════════════════════════════════ */
+
+/* ── SKELETON SIDEBAR ───────────────────── */
+.sb-skel-item{
+  display:flex; align-items:center; gap:8px;
+  padding:.55rem .85rem;
+}
+.sb-skel-ico{
+  width:20px; height:20px; border-radius:5px; flex-shrink:0;
+  background:linear-gradient(90deg,var(--border) 25%,var(--bh) 50%,var(--border) 75%);
+  background-size:200% 100%; animation:shimmer 1.6s infinite;
+}
+.sb-skel-lines{ flex:1; display:flex; flex-direction:column; gap:4px; }
+.sb-skel-line{
+  height:8px; border-radius:3px;
+  background:linear-gradient(90deg,var(--border) 25%,var(--bh) 50%,var(--border) 75%);
+  background-size:200% 100%; animation:shimmer 1.6s infinite;
+}
+.sb-skel-line.w70{ width:70%; }
+.sb-skel-line.w45{ width:45%; height:6px; }
+
+/* ── PROGRESS BAR LAZY RENDER ───────────── */
+.lazy-progress{
+  height:2px; background:rgba(250,204,21,.12);
+  overflow:hidden; position:relative;
+  transition:opacity .3s;
+}
+.lazy-progress-bar{
+  height:100%; background:linear-gradient(90deg,transparent,var(--lemon),transparent);
+  width:40%; animation:progressSlide 1s ease infinite;
+}
+.lazy-progress.done{ opacity:0; pointer-events:none; }
+@keyframes progressSlide{
+  from{ transform:translateX(-100%); }
+  to  { transform:translateX(350%);  }
+}
+
+/* ── SCROLL SUAVE GLOBAL ────────────────── */
+html{ scroll-behavior:smooth; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🍋</div>
+    <div class="logo-name">
+      <span>LemonPlus</span>
+      <span class="logo-ver">V1.0</span>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="hbtn" id="btnClear" onclick="clearAllCaches()" title="Borrar caché local">🗑 Caché</button>
+    <button class="hbtn" id="btnReload" onclick="startLoad()" disabled>↺ Recargar</button>
+    <div class="sync-badge" id="badge">Iniciando…</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Resumen global -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>🍋 Biblioteca global</h2>
+      <span class="tag" id="tagPhase">V1.0 Release</span>
+    </div>
+    <div class="panel-body">
+      <div class="summary-grid">
+        <div class="stat-card"><div class="stat-num" id="stTotal">—</div><div class="stat-label">items totales</div></div>
+        <div class="stat-card"><div class="stat-num" id="stRepos">—</div><div class="stat-label">repos activos</div></div>
+        <div class="stat-card"><div class="stat-num" id="stOk">—</div><div class="stat-label">repos cargados</div></div>
+        <div class="stat-card"><div class="stat-num" id="stCached">—</div><div class="stat-label">desde caché</div></div>
+        <div class="stat-card"><div class="stat-num" id="stCats">—</div><div class="stat-label">categorías</div></div>
+        <div class="stat-card"><div class="stat-num" id="stApiCalls">—</div><div class="stat-label">API calls</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado de repositorios -->
+  <div class="panel">
+    <div class="panel-head"><h2>📦 Repositorios</h2></div>
+    <div class="panel-body">
+      <div class="repo-list" id="repoList">
+        <div class="state-msg"><span class="ico">⏳</span>Cargando…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biblioteca -->
+  <div class="panel" id="libraryPanel">
+    <div class="panel-head">
+      <div class="panel-head-row">
+        <h2>📚 Biblioteca</h2>
+        <!-- Toggle sidebar en móvil -->
+        <button class="sidebar-toggle-btn" id="sidebarToggleBtn"
+          onclick="toggleSidebar()" aria-expanded="false" aria-controls="libSidebar">
+          ☰ Categorías
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar: buscador + ordenamiento (siempre visible) -->
+    <div class="lib-toolbar">
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Buscar por nombre, categoría, etiqueta…"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <select id="sortSelect" class="sort-select" title="Ordenar por">
+        <option value="name">Nombre A-Z</option>
+        <option value="name-desc">Nombre Z-A</option>
+        <option value="recent">Más recientes</option>
+        <option value="category">Categoría</option>
+      </select>
+    </div>
+
+    <!-- LAYOUT: sidebar izquierdo + zona principal derecha -->
+    <div class="lib-layout">
+
+      <!-- ── SIDEBAR (categorías + subcategorías) ── -->
+      <aside class="lib-sidebar" id="libSidebar" aria-label="Categorías">
+        <div id="sidebarInner">
+          <!-- generado por renderSidebar() -->
+          <div class="sb-empty">⏳ Cargando categorías…</div>
+        </div>
+      </aside>
+
+      <!-- ── ZONA PRINCIPAL ── -->
+      <div class="lib-main" id="libMain">
+
+        <!-- Filtros de categoría (chips — ocultos en desktop, visible en móvil) -->
+        <div class="cats-wrap" id="categoriesBar"></div>
+
+        <!-- Filtros de tipo (auto-generado desde DB) -->
+        <div class="types-wrap" id="typesBar"></div>
+
+        <!-- Filtros rápidos: Solo Favoritos + Recientes -->
+        <div class="quick-bar" id="quickBar">
+          <button class="qf-btn" id="btnFavFilter" onclick="toggleFavFilter()" aria-pressed="false">
+            <span id="favIco">☆</span> Solo Favoritos
+            <span class="qf-count" id="favBadge">0</span>
+          </button>
+          <button class="qf-btn" id="btnRecentFilter" onclick="toggleRecentFilter()" aria-pressed="false">
+            🕐 Recientes
+            <span class="qf-count" id="recentBadge">0</span>
+          </button>
+        </div>
+
+        <!-- Barra de estado: contador + chips de filtros activos -->
+        <div class="counter-bar" id="counterBar">
+          <span class="counter-text" id="counterText">—</span>
+          <span id="resultsNum" style="display:none">—</span>
+          <div class="active-chips" id="activeChips"></div>
+        </div>
+
+        <!-- Progress bar — visible durante lazy rendering -->
+        <div class="lazy-progress done" id="lazyProgress">
+          <div class="lazy-progress-bar"></div>
+        </div>
+
+        <!-- Grid de tarjetas -->
+        <div class="lib-grid-wrap">
+          <div class="lib-grid" id="libraryGrid"></div>
+        </div>
+
+        <!-- Paginación -->
+        <div class="pagination-wrap" id="paginationWrap" style="display:none"></div>
+
+      </div><!-- /lib-main -->
+    </div><!-- /lib-layout -->
+
+  </div><!-- /libraryPanel -->
+
+  <!-- Consola -->
+  <div class="panel">
+    <div class="panel-head"><h2>🖥 Consola</h2></div>
+    <div class="panel-body" style="padding:0;">
+      <div class="log-console" id="logConsole"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/*
+ * ╔═══════════════════════════════════════════════════════════════╗
+ * ║            LEMONPLUS V1.0 — RELEASE                          ║
+ * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
+ * ║   Compatible con GitHub Pages · Sin frameworks               ║
+ * ╠═══════════════════════════════════════════════════════════════╣
+ * ║  CHANGELOG                                                    ║
+ * ║  Fase 1   Config Loader · Repo Validator                      ║
+ * ║  Fase 2   CacheManager · ETag · Git Trees API                 ║
+ * ║           ContentLoader · Manifest + Tree Loader              ║
+ * ║  Fase 3.1 Library UI · Buscador global · Filtros de categoría ║
+ * ║  Fase 3.2 Advanced Cards · Thumbnails · Badges de tipo        ║
+ * ║  Fase 3.3 Search + Filtros + Paginación + Ordenamiento        ║
+ * ║  Fase 3.4 ModalManager · ToastManager · ClipboardHelper       ║
+ * ║           ShareHelper · Favoritos básicos (localStorage)      ║
+ * ║  Fase 4.0 Favoritos completos · Historial · Recientes         ║
+ * ║           Descargar · Contador de favoritos · DB_MAP          ║
+ * ║  Fase 4.1 ItemViewer · openItem() · Focus trap completo       ║
+ * ║           updateViewer() · bindViewerEvents()                 ║
+ * ║  Fase 5   Layout Sidebar · Subcategorías · 5 columnas grid    ║
+ * ║           renderSidebar() · selectSubcategory() · toggleSidebar║
+ * ║  Fase 6   LazyRenderer (rIC/rAF) · IndexManager · PerfMonitor ║
+ * ║           PersistenceManager · IntegrityChecker               ║
+ * ║           Búsqueda normalizada (sin acentos, por palabras)    ║
+ * ║  Fase 7   Pulido · Debug mode · Dead code cleanup · Release   ║
+ * ╠═══════════════════════════════════════════════════════════════╣
+ * ║  ARQUITECTURA                                                 ║
+ * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
+ * ║  • Multi-repo: lee _system/repositories.json                  ║
+ * ║  • Git Trees API (?recursive=1) → 1 llamada por repo          ║
+ * ║  • Caché localStorage TTL 30 min + ETag revalidation          ║
+ * ║  • DB global → pipeline applyFilters() → LazyRenderer         ║
+ * ║  • Sin frameworks · Sin dependencias · GitHub Pages ready     ║
+ * ╚═══════════════════════════════════════════════════════════════╝
+ */
+
+// ── CONSTANTES ───────────────────────────────
+const LP = {
+  version:          '1.0-release',
+  configPath:       '_system/repositories.json',
+  configVersion:    1,
+  manifestVersion:  1,
+  cacheTTL:         30 * 60 * 1000,   // 30 min (especificación aprobada)
+  cachePrefix:      'lp10_cache_',
+  cacheKeyFavs:     'lp10_favs',
+  cacheKeyCombined: 'lp10_combined',
+  cacheSchemaVer:   1,
+  retryDelay:       2000,
+  repoLoadDelay:    200,
+};
+
+// URL constructors — parametrizados por repo (nunca constantes globales)
+const ghApiTree  = (o,r,b) => `https://api.github.com/repos/${o}/${r}/git/trees/${b}?recursive=1`;
+const ghRawBase  = (o,r,b) => `https://raw.githubusercontent.com/${o}/${r}/${b}`;
+const ghRawFile  = (o,r,b,p) => `${ghRawBase(o,r,b)}/${p}`;
+
+// ══════════════════════════════════════════════
+//   FASE 7 — DEBUG MODE
+//   Cambiar a true para logs extendidos,
+//   estadísticas y diagnósticos en consola.
+//   En false: silencioso para el usuario final.
+// ══════════════════════════════════════════════
+const DEBUG = false;
+
+function debugLog(...args){
+  if(!DEBUG) return;
+  console.log('%c[LemonPlus Debug]', 'color:#facc15;font-weight:bold;font-size:.8rem', ...args);
+}
+
+// ── CSS.escape seguro ────────────────────────
+//   Polyfill mínimo por si el entorno no lo provee.
+//   Modern browsers (Chrome 46+, Firefox 31+, Edge 17+) lo soportan.
+if(typeof CSS === 'undefined' || !CSS.escape){
+  window.CSS      = window.CSS      || {};
+  window.CSS.escape = s => String(s).replace(/([^\w-])/g, '\\$1');
+}
+
+// ── TYPE DETECTION (de LemonVault, sin cambios) ──
+const TYPE_MAP = {
+  pdf:'book', epub:'book', mobi:'book', azw3:'book',
+  cbz:'comic', cbr:'comic',
+  jpg:'image', jpeg:'image', png:'image', webp:'image', gif:'image', bmp:'image', svg:'image',
+  mp3:'audio', wav:'audio', flac:'audio', ogg:'audio', aac:'audio', m4a:'audio',
+  mp4:'video', webm:'video', mkv:'video', avi:'video', mov:'video',
+  apk:'app', xapk:'app', apks:'app', aab:'app', exe:'app', msi:'app', dmg:'app',
+  mcaddon:'minecraft', mcpack:'minecraft', mcworld:'minecraft', mctemplate:'minecraft',
+  zip:'archive', rar:'archive', '7z':'archive', tar:'archive', gz:'archive',
+  iso:'rom', rom:'rom', nsp:'rom', xci:'rom', cia:'rom', '3ds':'rom',
+  txt:'doc', md:'doc', docx:'doc', xlsx:'doc', pptx:'doc',
+};
+const TYPE_ICONS = {
+  book:'📚', comic:'📖', image:'🖼', audio:'🎵', video:'🎬',
+  app:'📱', minecraft:'🟩', archive:'📦', rom:'🕹', doc:'📝',
+  link:'🔗', unknown:'📄',
+};
+
+// Colores por tipo — usados en badges de tarjeta
+const TYPE_COLORS = {
+  book:'#60a5fa',  comic:'#f472b6',  image:'#a78bfa',  audio:'#34d399',
+  video:'#f87171', app:'#fb923c',    minecraft:'#4ade80',archive:'#facc15',
+  rom:'#38bdf8',   doc:'#e2e8f4',    link:'#60a5fa',   unknown:'#5a6a85',
+};
+
+// Colores por plataforma — usados en badges de tarjeta
+const PLAT_COLORS = {
+  github:'#34d399',  mega:'#f87171',    drive:'#60a5fa',
+  mediafire:'#fb923c',dropbox:'#93c5fd', onedrive:'#38bdf8',
+  terabox:'#a78bfa', ext:'#5a6a85',
+};
+
+function detectType(name='', url=''){
+  const ext = (name.split('.').pop()||'').toLowerCase();
+  const type = TYPE_MAP[ext] || (url && !ext ? 'link' : 'unknown');
+  return { type, ext: ext ? ext.toUpperCase() : '', raw: ext };
+}
+
+// ── PLATFORM DETECTION (de LemonVault, sin cambios) ──
+const PLAT_RULES = [
+  { test: u => /raw\.githubusercontent\.com|github\.com/.test(u),  key:'github'   },
+  { test: u => /mega\.nz|mega\.co\.nz/.test(u),                    key:'mega'     },
+  { test: u => /terabox\.com|teraboxapp\.com/.test(u),              key:'terabox'  },
+  { test: u => /drive\.google\.com|docs\.google\.com/.test(u),      key:'drive'    },
+  { test: u => /mediafire\.com/.test(u),                            key:'mediafire'},
+  { test: u => /dropbox\.com/.test(u),                              key:'dropbox'  },
+  { test: u => /onedrive\.live\.com|1drv\.ms/.test(u),              key:'onedrive' },
+];
+const PLAT_CFG = {
+  github:'GitHub', mega:'MEGA', terabox:'Terabox', drive:'Drive',
+  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive', ext:'Externo',
+};
+function detectPlatform(url=''){
+  for(const r of PLAT_RULES) if(r.test(url)) return r.key;
+  return 'ext';
+}
+
+// ── SISTEMA DE COLOR DETERMINISTA ────────────
+// Sustituye el sistema incremental de LemonVault (cmap/cidx) por un hash
+// estable por nombre de categoría. Garantiza colores consistentes
+// independientemente del orden de carga de repositorios.
+const POOL = ['--c0','--c1','--c2','--c3','--c4','--c5','--c6','--c7'];
+const POOL_HEX = {
+  '--c0':'#f472b6','--c1':'#34d399','--c2':'#60a5fa','--c3':'#fb923c',
+  '--c4':'#a78bfa','--c5':'#f87171','--c6':'#38bdf8','--c7':'#4ade80',
+};
+
+function hashColor(str){
+  let h = 5381;
+  for(let i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0;
+  return POOL[Math.abs(h) % POOL.length];
+}
+function catColor(slug){ return `var(${hashColor(slug)})`; }
+function catColorHex(slug){ return POOL_HEX[hashColor(slug)] || '#facc15'; }
+
+// ── HELPERS ──────────────────────────────────
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cap(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):''; }
+function repoId(o,r){ return `${o}_${r}`.toLowerCase().replace(/[^a-z0-9_]/g,'_'); }
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ── LOG ──────────────────────────────────────
+function log(msg, level=''){
+  const t = new Date().toLocaleTimeString('es',{hour12:false});
+  const el = document.getElementById('logConsole');
+  if(!el) return;
+  const sp = document.createElement('span');
+  sp.className = `log-line ${level}`;
+  sp.textContent = `[${t}] ${msg}`;
+  el.appendChild(sp);
+  el.appendChild(document.createTextNode('\n'));
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── BADGE GLOBAL ─────────────────────────────
+function setBadge(state, text){
+  const el = document.getElementById('badge');
+  if(!el) return;
+  el.className = `sync-badge ${state}`;
+  el.textContent = text;
+}
+
+// ── STATS ────────────────────────────────────
+function updateStats(obj){
+  for(const [id, val] of Object.entries(obj)){
+    const el = document.getElementById(id);
+    if(el) el.textContent = val === null ? '—' : val;
+  }
+}
+
+// ── REPO UI ──────────────────────────────────
+function renderRepoRows(repos){
+  const list = document.getElementById('repoList');
+  if(!repos?.length){
+    list.innerHTML = '<div class="state-msg"><span class="ico">📭</span>Sin repositorios configurados.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  repos.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'repo-row';
+    row.id = `rrow-${r._id}`;
+    row.innerHTML = `
+      <div class="dot ${r._uiState}" id="rdot-${r._id}"></div>
+      <div class="repo-info">
+        <div class="repo-label">${esc(r._label)}</div>
+        <div class="repo-slug">${esc(r.owner)}/${esc(r.repo)} · ${esc(r.branch)}</div>
+      </div>
+      <div class="repo-badges" id="rbadges-${r._id}">
+        <span class="rbadge status-${r._uiState}">${r._badgeText}</span>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+function updateRepoDot(id, state){
+  const el = document.getElementById(`rdot-${id}`);
+  if(el) el.className = `dot ${state}`;
+}
+
+function setRepoBadges(id, badges){
+  // badges: [{text, cls}]
+  const el = document.getElementById(`rbadges-${id}`);
+  if(!el) return;
+  el.innerHTML = badges.map(b=>`<span class="rbadge ${b.cls}">${esc(b.text)}</span>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 1 — CONFIG LOADER + REPO VALIDATOR
+// ═══════════════════════════════════════════════
+
+const REPO_REQUIRED = { owner:'string', repo:'string' };
+const REPO_DEFAULTS = { branch:'main', enabled:true };
+
+async function loadConfig(){
+  log('Leyendo _system/repositories.json…','sys');
+  let raw;
+  try{
+    const res = await fetch(LP.configPath);
+    if(!res.ok) throw Object.assign(new Error('CONFIG_NOT_FOUND'),{
+      code: res.status,
+      friendly:`repositories.json no encontrado (HTTP ${res.status}).`
+    });
+    raw = await res.json();
+    log('repositories.json cargado.','ok');
+  } catch(e){
+    if(e.code) throw e;
+    throw Object.assign(new Error('CONFIG_PARSE_ERR'),{
+      friendly:'repositories.json tiene JSON inválido.'
+    });
+  }
+  return raw;
+}
+
+function validateConfigSchema(raw){
+  if(raw.version === undefined){
+    log('Advertencia: repositories.json sin campo "version". Se asume v1.','warn');
+  } else if(typeof raw.version !== 'number' || raw.version > LP.configVersion){
+    return { valid:false, error:`Versión ${raw.version} no soportada. Máximo: v${LP.configVersion}.` };
+  }
+  if(!Array.isArray(raw.repositories)){
+    return { valid:false, error:'"repositories" debe ser un array.' };
+  }
+  return { valid:true, repos:raw.repositories };
+}
+
+function normalizeRepo(entry, idx){
+  for(const [f, t] of Object.entries(REPO_REQUIRED)){
+    if(typeof entry[f] !== t || !entry[f].trim()){
+      log(`  ✕ Entrada #${idx+1}: campo "${f}" inválido — ignorada.`,'warn');
+      return null;
+    }
+  }
+  const r = {
+    owner:   entry.owner.trim(),
+    repo:    entry.repo.trim(),
+    branch:  typeof entry.branch==='string' && entry.branch.trim() ? entry.branch.trim() : REPO_DEFAULTS.branch,
+    enabled: typeof entry.enabled==='boolean' ? entry.enabled : REPO_DEFAULTS.enabled,
+    label:   typeof entry.label==='string' && entry.label.trim() ? entry.label.trim()
+             : entry.repo.trim().replace(/[-_]/g,' '),
+  };
+  r._id        = repoId(r.owner, r.repo);
+  r._uiState   = r.enabled ? 'pending' : 'disabled';
+  r._badgeText = r.enabled ? 'pendiente' : 'desactivado';
+  return r;
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 2A — CACHE MANAGER
+// ═══════════════════════════════════════════════
+//
+//   Estructura por repo en localStorage:
+//   lp10_cache_{owner}_{repo} → {
+//     schemaVer, ts, etag, items[]
+//   }
+//
+//   ETag se persiste para revalidación condicional.
+//   isCacheValid() comprueba TTL de 30 min.
+//   refreshTs() resetea el TTL sin modificar items (respuesta 304).
+
+function cacheKey(owner, repo){
+  return `${LP.cachePrefix}${owner}_${repo}`.toLowerCase();
+}
+
+function getRepoCache(owner, repo){
+  try{
+    const raw = localStorage.getItem(cacheKey(owner, repo));
+    if(!raw) return null;
+    const c = JSON.parse(raw);
+    // Invalidar si el schema de caché cambió en una actualización futura
+    if(c.schemaVer !== LP.cacheSchemaVer) return null;
+    return c;
+  } catch{ return null; }
+}
+
+function setRepoCache(owner, repo, items, etag){
+  try{
+    localStorage.setItem(cacheKey(owner, repo), JSON.stringify({
+      schemaVer: LP.cacheSchemaVer,
+      ts:    Date.now(),
+      etag:  etag || null,
+      items,
+    }));
+    return true;
+  } catch(e){
+    log(`  ⚠ No se pudo guardar caché de ${owner}/${repo}: ${e.message}`,'warn');
+    return false;
+  }
+}
+
+function refreshCacheTs(owner, repo){
+  // Solo actualiza el timestamp (respuesta 304: datos sin cambios)
+  try{
+    const raw = localStorage.getItem(cacheKey(owner, repo));
+    if(!raw) return;
+    const c = JSON.parse(raw);
+    c.ts = Date.now();
+    localStorage.setItem(cacheKey(owner, repo), JSON.stringify(c));
+  } catch{}
+}
+
+function isCacheValid(cache){
+  if(!cache) return false;
+  return (Date.now() - cache.ts) < LP.cacheTTL;
+}
+
+function setCombinedCache(items){
+  try{
+    localStorage.setItem(LP.cacheKeyCombined, JSON.stringify({ ts:Date.now(), items }));
+  } catch{}
+}
+
+function clearAllCaches(){
+  const keys = [];
+  for(let i = 0; i < localStorage.length; i++){
+    const k = localStorage.key(i);
+    if(k.startsWith(LP.cachePrefix) || k === LP.cacheKeyCombined) keys.push(k);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  log(`🗑 Caché borrada (${keys.length} entr${keys.length!==1?'adas':'ada'}).`,'warn');
+  startLoad();
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 2B — GITHUB FETCHER (con ETag condicional)
+// ═══════════════════════════════════════════════
+//
+//   Usa Git Trees API (?recursive=1) → 1 sola llamada
+//   por repositorio independientemente del número de
+//   categorías/subcategorías.
+//
+//   Si se proporciona un etag previo, añade el header
+//   If-None-Match. Una respuesta 304 indica que el árbol
+//   no ha cambiado desde la última sincronización.
+//
+//   Nota de spec: los 304 sin auth no están garantizados
+//   como gratuitos en rate-limit, pero el costo máximo
+//   en el peor caso es igual que sin ETag (1 llamada).
+//   El beneficio potencial (0 parse + 0 raw fetches) justifica
+//   el intento.
+
+async function fetchTree(repo, previousEtag = null){
+  const url = ghApiTree(repo.owner, repo.repo, repo.branch);
+  const headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if(previousEtag) headers['If-None-Match'] = previousEtag;
+
+  let res;
+  try{
+    res = await fetch(url, { headers });
+  } catch(e){
+    throw Object.assign(new Error('NETWORK_ERR'),{
+      friendly:'Sin conexión o timeout al acceder al repositorio.'
+    });
+  }
+
+  // ETag desde la respuesta (si existe)
+  const newEtag = res.headers.get('ETag') || previousEtag;
+
+  if(res.status === 304){
+    return { status:304, etag:previousEtag };
+  }
+  if(res.status === 404){
+    throw Object.assign(new Error('NOT_FOUND'),{
+      code:404, friendly:'Repositorio no encontrado (404).'
+    });
+  }
+  if(res.status === 403){
+    throw Object.assign(new Error('RATE_LIMIT'),{
+      code:403, friendly:'Límite de peticiones GitHub alcanzado (403). Reintenta en unos minutos.'
+    });
+  }
+  if(!res.ok){
+    throw Object.assign(new Error('GH_ERR_'+res.status),{
+      friendly:`Error HTTP ${res.status} al acceder al repositorio.`
+    });
+  }
+
+  let data;
+  try{ data = await res.json(); }
+  catch{ throw new Error('Respuesta de GitHub no es JSON válido.'); }
+
+  if(!Array.isArray(data.tree)){
+    throw new Error('Árbol Git no interpretable.');
+  }
+
+  return {
+    status:    200,
+    etag:      newEtag,
+    tree:      data.tree,
+    truncated: data.truncated === true,
+  };
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 2C — MANIFEST LOADER + VALIDATOR
+// ═══════════════════════════════════════════════
+//
+//   El manifest.json es OPCIONAL. Si no existe o no valida,
+//   el sistema cae silenciosamente al modo árbol (LemonVault-compatible).
+//
+//   Validación de estructura interna:
+//   - version: number, <= LP.manifestVersion (opcional pero si existe debe ser válida)
+//   - items: array (opcional; si existe, cada item debe tener path y category)
+//   - links: array (opcional; si existe, cada link debe tener nombre y url)
+//   - Debe haber al menos items o links para ser útil
+
+async function fetchManifest(repo){
+  const url = ghRawFile(repo.owner, repo.repo, repo.branch, 'manifest.json');
+  try{
+    const res = await fetch(url);
+    if(!res.ok) return null;      // No existe (404 más común) → silencioso
+    return await res.json();
+  } catch{ return null; }         // JSON inválido o error de red → silencioso
+}
+
+function validateManifest(data){
+  if(!data || typeof data !== 'object')
+    return { valid:false, reason:'manifest.json está vacío o no es un objeto JSON.' };
+
+  // version check
+  if(data.version !== undefined){
+    if(typeof data.version !== 'number')
+      return { valid:false, reason:`"version" debe ser un número. Encontrado: ${typeof data.version}.` };
+    if(data.version > LP.manifestVersion)
+      return { valid:false, reason:`Versión de manifest (${data.version}) no soportada. Máximo: v${LP.manifestVersion}.` };
+  }
+
+  const hasItems = Array.isArray(data.items);
+  const hasLinks = Array.isArray(data.links);
+
+  if(!hasItems && !hasLinks)
+    return { valid:false, reason:'manifest.json no tiene "items" ni "links". No hay contenido que cargar.' };
+
+  // Validar estructura interna de items
+  let itemIssues = 0;
+  if(hasItems){
+    data.items.forEach((item, i) => {
+      if(typeof item.path !== 'string' || !item.path.trim())
+        itemIssues++;
+      else if(typeof item.category !== 'string' || !item.category.trim())
+        itemIssues++;
+    });
+  }
+
+  // Validar estructura interna de links
+  let linkIssues = 0;
+  if(hasLinks){
+    data.links.forEach(link => {
+      if(typeof link.nombre !== 'string' || !link.nombre.trim() ||
+         typeof link.url !== 'string'    || !link.url.trim())
+        linkIssues++;
+    });
+  }
+
+  return {
+    valid:      true,
+    hasItems,
+    hasLinks,
+    itemCount:  hasItems ? data.items.length : 0,
+    linkCount:  hasLinks ? data.links.length : 0,
+    itemIssues,
+    linkIssues,
+  };
+}
+
+function buildItemsFromManifest(data, ctx){
+  // ctx: { owner, repo, branch, rawBase }
+  const items = [];
+  const loadedVia = 'manifest';
+  const fetchedAt = Date.now();
+
+  if(Array.isArray(data.items)){
+    for(const entry of data.items){
+      if(typeof entry.path !== 'string' || !entry.path.trim()) continue;
+      if(typeof entry.category !== 'string' || !entry.category.trim()) continue;
+
+      const parts   = entry.path.split('/');
+      const fname   = parts[parts.length - 1];
+      const cat     = entry.category.trim();
+      const sub     = entry.sub || (parts.length >= 3 ? parts[parts.length-2] : '') || '';
+      const rawUrl  = ghRawFile(ctx.owner, ctx.repo, ctx.branch, entry.path);
+      const tinfo   = detectType(fname, rawUrl);
+      const plat    = detectPlatform(rawUrl);
+      const autoName = fname.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+      const thumb   = entry.thumbnail
+        ? (entry.thumbnail.startsWith('http') ? entry.thumbnail : `${ctx.rawBase}/${entry.thumbnail}`)
+        : '';
+
+      items.push({
+        id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${fname}`,
+        source:   'github',
+        name:     entry.titulo || autoName,
+        category: cat,
+        sub,
+        desc:     entry.descripcion  || '',
+        format:   entry.formato      || tinfo.ext,
+        thumb,
+        url:      rawUrl,
+        platform: plat,
+        type:     tinfo.type,
+        ext:      tinfo.raw,
+        size:     entry.size         || 0,
+        tags:     Array.isArray(entry.etiquetas) ? entry.etiquetas : [],
+        fecha:    entry.fecha        || null,
+        _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
+                    sourcePath:entry.path, loadedVia, fetchedAt },
+      });
+    }
+  }
+
+  if(Array.isArray(data.links)){
+    for(const link of data.links){
+      if(!link.nombre?.trim() || !link.url?.trim()) continue;
+      const cat   = (link.categoria || link.category || 'enlaces').trim();
+      const sub   = (link.subcategoria || link.sub || '').trim();
+      const plat  = detectPlatform(link.url);
+      const tinfo = detectType(link.nombre, link.url);
+      const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
+      const thumb = link.thumbnail
+        ? (link.thumbnail.startsWith('http') ? link.thumbnail : `${ctx.rawBase}/${link.thumbnail}`)
+        : '';
+
+      items.push({
+        id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
+        source:   'link',
+        name:     link.nombre,
+        category: cat,
+        sub,
+        desc:     link.descripcion   || '',
+        format:   link.formato       || tinfo.ext || PLAT_CFG[plat] || 'Link',
+        thumb,
+        url:      link.url,
+        platform: plat,
+        type:     ftype,
+        ext:      tinfo.raw,
+        size:     0,
+        tags:     Array.isArray(link.tags) ? link.tags : [],
+        fecha:    link.fecha         || null,
+        _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
+                    sourcePath:'manifest.json', loadedVia, fetchedAt },
+      });
+    }
+  }
+
+  return items;
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 2D — TREE CONTENT LOADER (compatible LemonVault)
+// ═══════════════════════════════════════════════
+//
+//   Traduce el árbol recursivo de Git Trees API a la misma
+//   estructura que buildDB() de LemonVault esperaba de la
+//   Contents API, sin hacer ninguna llamada adicional a
+//   api.github.com. Solo usa raw.githubusercontent.com
+//   para metadata.json y links.json (sin cuota).
+//
+//   Compatibilidad total: cualquier repo estructurado para
+//   LemonVault funciona aquí sin modificaciones.
+
+const RESERVED = new Set(['_system']);
+function isReserved(path){
+  const top = path.split('/')[0];
+  return top.startsWith('_') || top.startsWith('.');
+}
+
+function parseTreeStructure(tree){
+  const cats      = new Set();
+  const subMap    = {};    // cat → Set<sub>
+  const fileMap   = {};    // 'cat' o 'cat/sub' → [{path, size}]
+  const metaPaths = new Set(); // paths de metadata.json
+  const linksPaths= new Set(); // paths de links.json (incluye raíz)
+
+  for(const entry of tree){
+    if(isReserved(entry.path)) continue;
+
+    const parts = entry.path.split('/');
+    const depth = parts.length;
+    const fname = parts[depth-1];
+
+    if(entry.type === 'tree'){
+      if(depth === 1){ cats.add(parts[0]); }
+      else if(depth === 2){
+        const [cat, sub] = parts;
+        if(!subMap[cat]) subMap[cat] = new Set();
+        subMap[cat].add(sub);
+      }
+      // profundidad >2 ignorada (igual que LemonVault)
+    } else if(entry.type === 'blob'){
+      if(fname.startsWith('.')) continue;
+      if(fname === 'metadata.json'){ metaPaths.add(entry.path); continue; }
+      if(fname === 'links.json'){    linksPaths.add(entry.path); continue; }
+
+      // Archivos en cat raíz (depth=2) o en sub (depth=3)
+      if(depth === 2 && !fname.startsWith('_')){
+        const key = parts[0];
+        if(!fileMap[key]) fileMap[key] = [];
+        fileMap[key].push({ path:entry.path, size:entry.size||0, name:fname });
+      } else if(depth === 3 && !fname.startsWith('_')){
+        const key = `${parts[0]}/${parts[1]}`;
+        if(!fileMap[key]) fileMap[key] = [];
+        fileMap[key].push({ path:entry.path, size:entry.size||0, name:fname });
+      }
+    }
+  }
+
+  // links.json en raíz (global, compatible con LemonVault)
+  linksPaths.add('links.json');
+
+  return { cats:[...cats], subMap, fileMap, metaPaths, linksPaths };
+}
+
+// Fetch silencioso de JSON via raw (no cuenta en rate-limit)
+async function fetchRawJson(owner, repo, branch, path){
+  try{
+    const res = await fetch(ghRawFile(owner, repo, branch, path));
+    if(!res.ok) return null;
+    return await res.json();
+  } catch{ return null; }
+}
+
+async function loadFromTree(repo, tree){
+  const ctx     = { owner:repo.owner, repo:repo.repo, branch:repo.branch,
+                    rawBase: ghRawBase(repo.owner, repo.repo, repo.branch) };
+  const struct  = parseTreeStructure(tree);
+  const items   = [];
+  const fetchedAt = Date.now();
+  const loadedVia = 'tree';
+
+  // 1. Recopilar todos los raw fetches necesarios en paralelo
+  //    (metadata.json + links.json por categoría y subcategoría)
+  const allMetaPaths  = [...struct.metaPaths];
+  const allLinksPaths = [...struct.linksPaths];
+
+  const [metaResults, linksResults] = await Promise.all([
+    Promise.all(allMetaPaths.map(p => fetchRawJson(ctx.owner, ctx.repo, ctx.branch, p)
+      .then(data => [p, data]))),
+    Promise.all(allLinksPaths.map(p => fetchRawJson(ctx.owner, ctx.repo, ctx.branch, p)
+      .then(data => [p, data]))),
+  ]);
+
+  // Indexar por path para acceso rápido
+  const metaByPath  = Object.fromEntries(metaResults);
+  const linksByPath = Object.fromEntries(linksResults);
+
+  // 2. Construir items por categoría
+  for(const cat of struct.cats){
+    const catMeta  = metaByPath[`${cat}/metadata.json`] || {};
+    const catLinks = linksByPath[`${cat}/links.json`]   || null;
+    const catFiles = struct.fileMap[cat]                 || [];
+
+    // Archivos directos en la categoría
+    for(const f of catFiles){
+      items.push(buildGHItem(f, cat, '', catMeta, ctx, loadedVia, fetchedAt));
+    }
+
+    // Links de la categoría
+    if(Array.isArray(catLinks)){
+      for(const l of catLinks){
+        if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      }
+    }
+
+    // Subcategorías
+    const subs = struct.subMap[cat] ? [...struct.subMap[cat]] : [];
+    for(const sub of subs){
+      const subMeta  = metaByPath[`${cat}/${sub}/metadata.json`] || {};
+      const subLinks = linksByPath[`${cat}/${sub}/links.json`]   || null;
+      const subFiles = struct.fileMap[`${cat}/${sub}`]           || [];
+
+      for(const f of subFiles){
+        items.push(buildGHItem(f, cat, sub, subMeta, ctx, loadedVia, fetchedAt));
+      }
+      if(Array.isArray(subLinks)){
+        for(const l of subLinks){
+          if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
+        }
+      }
+    }
+  }
+
+  // 3. links.json en raíz del repo (global, igual que LemonVault)
+  const rootLinks = linksByPath['links.json'];
+  if(Array.isArray(rootLinks)){
+    for(const l of rootLinks){
+      if(l.nombre && l.url && l.categoria){
+        items.push(buildLinkItem(l, l.categoria, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      }
+    }
+  }
+
+  return items;
+}
+
+// ── ITEM BUILDERS ────────────────────────────
+// Versiones parametrizadas de buildGHItem/buildLinkItem de LemonVault.
+// Diferencias: id namespaced por repo, campo _origin adjunto.
+
+function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
+  const info     = meta[f.name] || {};
+  const rawUrl   = ghRawFile(ctx.owner, ctx.repo, ctx.branch, f.path);
+  const tinfo    = detectType(f.name, rawUrl);
+  const plat     = detectPlatform(rawUrl);
+  const autoName = f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+  const thumb    = info.thumbnail
+    ? (info.thumbnail.startsWith('http') ? info.thumbnail : `${ctx.rawBase}/${info.thumbnail}`)
+    : '';
+  return {
+    id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${f.name}`,
+    source:   'github',
+    name:     info.titulo       || autoName,
+    category: cat,
+    sub:      sub,
+    desc:     info.descripcion  || '',
+    format:   info.formato      || tinfo.ext,
+    thumb,
+    url:      rawUrl,
+    platform: plat,
+    type:     tinfo.type,
+    ext:      tinfo.raw,
+    size:     f.size            || 0,
+    tags:     Array.isArray(info.etiquetas) ? info.etiquetas : [],
+    fecha:    info.fecha        || null,
+    _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
+                sourcePath:f.path, loadedVia, fetchedAt },
+  };
+}
+
+function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
+  const plat  = detectPlatform(link.url||'');
+  const tinfo = detectType(link.nombre||'', link.url||'');
+  const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
+  const thumb = link.thumbnail
+    ? (link.thumbnail.startsWith('http') ? link.thumbnail : `${ctx.rawBase}/${link.thumbnail}`)
+    : '';
+  return {
+    id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
+    source:   'link',
+    name:     link.nombre,
+    category: cat,
+    sub,
+    desc:     link.descripcion  || '',
+    format:   link.formato      || tinfo.ext || PLAT_CFG[plat] || 'Link',
+    thumb,
+    url:      link.url,
+    platform: plat,
+    type:     ftype,
+    ext:      tinfo.raw,
+    size:     0,
+    tags:     Array.isArray(link.tags) ? link.tags : [],
+    fecha:    link.fecha        || null,
+    _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
+                sourcePath:'links.json', loadedVia, fetchedAt },
+  };
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 2E — REPO AGGREGATOR
+// ═══════════════════════════════════════════════
+//
+//   loadRepo() implementa el flujo completo por repositorio:
+//
+//   1. Caché válida           → 0 API calls, usar items cacheados
+//   2. Caché expirada + ETag  → 1 API call condicional
+//      304 → resetear ts, usar caché     (potencialmente 0 "efectivos")
+//      200 → nuevo árbol + contenido
+//   3. Sin caché              → 1 API call, cargar todo
+//
+//   La carga de manifest.json y todos los .json de metadata/links
+//   se hace via raw.githubusercontent.com (sin cuota api.github.com).
+
+let apiCallCount = 0; // contador global de llamadas a api.github.com
+
+async function loadRepo(repo){
+  const cache = getRepoCache(repo.owner, repo.repo);
+
+  // ── CASO 1: caché válida ──────────────────
+  if(isCacheValid(cache)){
+    log(`  💾 ${repo.owner}/${repo.repo}: caché válida (${Math.round((Date.now()-cache.ts)/60000)} min). Sin API call.`,'info');
+    return {
+      items:  cache.items,
+      source: 'cache',
+      etag:   cache.etag,
+      fromCache: true,
+    };
+  }
+
+  // ── CASO 2 y 3: fetch de árbol (con ETag si disponible) ──
+  const previousEtag = cache?.etag || null;
+  if(previousEtag){
+    log(`  🔄 ${repo.owner}/${repo.repo}: caché expirada. Revalidando con ETag…`,'');
+  } else {
+    log(`  🌐 ${repo.owner}/${repo.repo}: sin caché. Cargando desde GitHub…`,'');
+  }
+
+  let treeResult;
+  try{
+    apiCallCount++;
+    treeResult = await fetchTree(repo, previousEtag);
+  } catch(e){
+    // Fallo de red: usar caché expirada si existe (mejor que nada)
+    if(cache){
+      log(`  ⚠ ${repo.owner}/${repo.repo}: ${e.friendly||e.message} — usando caché expirada.`,'warn');
+      return { items:cache.items, source:'cache-stale', etag:cache.etag, fromCache:true, stale:true };
+    }
+    throw e; // sin caché y sin red: el repo falla
+  }
+
+  // ── CASO 2b: 304 — árbol sin cambios ─────
+  if(treeResult.status === 304){
+    log(`  ✓ ${repo.owner}/${repo.repo}: 304 — sin cambios. Caché refrescada.`,'ok');
+    refreshCacheTs(repo.owner, repo.repo);
+    return { items:cache.items, source:'cache-revalidated', etag:previousEtag, fromCache:true };
+  }
+
+  // ── CASO 3: árbol nuevo ───────────────────
+  const { tree, etag, truncated } = treeResult;
+  if(truncated) log(`  ⚠ ${repo.owner}/${repo.repo}: árbol truncado (repo muy grande).`,'warn');
+
+  // Validar estructura mínima
+  const hasManifest   = tree.some(e => e.type==='blob' && e.path==='manifest.json');
+  const hasCategories = tree.some(e => e.type==='tree' && !e.path.includes('/') && !isReserved(e.path));
+
+  if(!hasManifest && !hasCategories){
+    return { items:[], source:'invalid', etag, fromCache:false,
+             error:'Sin manifest.json ni carpetas de categorías.' };
+  }
+
+  // ── Intentar manifest primero (si existe) ──
+  let items = null;
+  let loadMethod = 'tree';
+
+  if(hasManifest){
+    log(`  📋 ${repo.owner}/${repo.repo}: manifest.json detectado. Validando…`,'');
+    const manifestData = await fetchManifest(repo);
+    const mval = validateManifest(manifestData);
+
+    if(!mval.valid){
+      log(`  ⚠ Manifest inválido: ${mval.reason} — usando modo árbol.`,'warn');
+    } else {
+      if(mval.itemIssues > 0 || mval.linkIssues > 0){
+        log(`  ⚠ Manifest: ${mval.itemIssues} item(s) + ${mval.linkIssues} link(s) con campos faltantes (ignorados).`,'warn');
+      }
+      log(`  ✓ Manifest válido — ${mval.itemCount} items + ${mval.linkCount} links.`,'ok');
+      items      = buildItemsFromManifest(manifestData,
+        { owner:repo.owner, repo:repo.repo, branch:repo.branch,
+          rawBase: ghRawBase(repo.owner, repo.repo, repo.branch) });
+      loadMethod = 'manifest';
+    }
+  }
+
+  // ── Modo árbol (LemonVault-compatible) ────
+  if(items === null){
+    log(`  🌳 ${repo.owner}/${repo.repo}: cargando via árbol (modo LemonVault)…`,'');
+    items = await loadFromTree(repo, tree);
+  }
+
+  // Guardar en caché
+  setRepoCache(repo.owner, repo.repo, items, etag);
+  log(`  ✓ ${repo.owner}/${repo.repo}: ${items.length} item(s) cargados via ${loadMethod}.`,'ok');
+
+  return { items, source:loadMethod, etag, fromCache:false };
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 3.3 — BIBLIOTECA UI
+//   Search + Filtros + Paginación + Ordenamiento
+// ═══════════════════════════════════════════════
+
+// ── CONSTANTES DE UI ─────────────────────────
+const ITEMS_PER_PAGE = 24;
+
+// ── ESTADO GLOBAL DE UI ──────────────────────
+//   Toda la vista depende exclusivamente de uiState.
+//   Ninguna función de render guarda estado propio.
+const uiState = {
+  search:   '',
+  category: 'all',
+  type:     'all',
+  sort:     'name',   // 'name' | 'name-desc' | 'recent' | 'category'
+  page:     1,
+  favs:     false,    // [4.0] filtro solo favoritos
+  recent:   false,    // [4.0] filtro solo recientes
+  sub:      '',       // [5] subcategoría activa ('' = todas las del cat activo)
+};
+
+// ── DEBOUNCE ─────────────────────────────────
+function debounce(fn, ms){
+  let tid;
+  return (...args) => { clearTimeout(tid); tid = setTimeout(() => fn(...args), ms); };
+}
+
+// ── ORDENAMIENTO ─────────────────────────────
+// No modifica DB — trabaja sobre una copia.
+function applySort(items){
+  const arr = [...items];
+  switch(uiState.sort){
+    case 'name':
+      return arr.sort((a,b) =>
+        (a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'}));
+    case 'name-desc':
+      return arr.sort((a,b) =>
+        (b.name||'').localeCompare(a.name||'','es',{sensitivity:'base'}));
+    case 'recent':
+      return arr.sort((a,b) => {
+        const ta = a.fecha ? +new Date(a.fecha) : (a._origin?.fetchedAt||0);
+        const tb = b.fecha ? +new Date(b.fecha) : (b._origin?.fetchedAt||0);
+        return tb - ta;
+      });
+    case 'category':
+      return arr.sort((a,b) => {
+        const cc = (a.category||'').localeCompare(b.category||'','es',{sensitivity:'base'});
+        return cc !== 0 ? cc : (a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'});
+      });
+    default:
+      return arr;
+  }
+}
+
+// ── [6] NORMALIZACIÓN DE TEXTO ───────────────
+//   Elimina acentos, normaliza espacios y convierte a minúsculas.
+//   Usado por IndexManager y applyFilters para búsqueda sin acentos.
+function _normalizeText(str){
+  return (str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')  // quitar diacríticos
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// ── PIPELINE DE FILTROS ──────────────────────
+//   DB → favoritos → recientes → categoría → tipo → búsqueda → orden
+//   Siempre opera en memoria. Cero llamadas a GitHub.
+//   Índice DB_MAP usado para O(1) en lookups individuales.
+function applyFilters(){
+  let r = DB;
+
+  // 1. [4.0] Solo favoritos
+  if(uiState.favs)
+    r = r.filter(i => _isFav(i.id));
+
+  // 2. [4.0] Solo recientes (orden por acceso, más reciente primero)
+  if(uiState.recent){
+    const hist     = HistoryManager.getRecent();
+    const histIdx  = new Map(hist.map((h, i) => [h.id, i]));
+    r = r.filter(i => histIdx.has(i.id));
+    // Aplicar filtros de texto/cat/tipo sobre el subconjunto
+    if(uiState.category !== 'all') r = r.filter(i => i.category === uiState.category);
+    if(uiState.type     !== 'all') r = r.filter(i => i.type     === uiState.type);
+    if(uiState.search.trim()) r = IndexManager.searchIn(r, uiState.search.trim());
+    // Orden descendente por recencia (no usa applySort)
+    return r.slice().sort((a, b) => histIdx.get(a.id) - histIdx.get(b.id));
+  }
+
+  // 3. Categoría
+  if(uiState.category !== 'all')
+    r = r.filter(i => i.category === uiState.category);
+
+  // 3.5 [5] Subcategoría (solo cuando hay categoría activa)
+  if(uiState.sub !== '' && uiState.category !== 'all')
+    r = r.filter(i => (i.sub || '') === uiState.sub);
+
+  // 4. Tipo
+  if(uiState.type !== 'all')
+    r = r.filter(i => i.type === uiState.type);
+
+  // 5. Texto — normalizado, sin acentos, por palabras [6]
+  const rawQ = uiState.search.trim();
+  if(rawQ){
+    r = IndexManager.searchIn(r, rawQ);
+  }
+
+  // 6. Ordenamiento (copia, DB intacta)
+  return applySort(r);
+}
+
+// ── COORDINADOR CENTRAL ──────────────────────
+//   Un único punto de entrada para actualizar la vista.
+//   Llama a applyFilters() una sola vez y distribuye el resultado.
+function _updateView(){
+  const t0 = performance.now();
+  const filtered = applyFilters();
+  _syncChipStates();
+  _syncQuickFilters();
+  updateSelection();
+  renderCounters(filtered.length);
+  renderResults(filtered);
+  renderPagination(filtered.length);
+  PersistenceManager.save();
+  PerfMonitor.recordRender(performance.now() - t0);
+  debugLog(`_updateView: ${(performance.now()-t0).toFixed(1)}ms · ${applyFilters().length} visible`);
+}
+
+// ── ACCIONES DE USUARIO ──────────────────────
+function selectCategory(cat){
+  uiState.category = cat;
+  uiState.sub      = '';   // [5] resetear subcategoría al cambiar categoría
+  uiState.page     = 1;
+  _updateView();
+}
+
+function selectType(type){
+  uiState.type = type;
+  uiState.page = 1;
+  _updateView();
+}
+
+function selectSort(sort){
+  uiState.sort = sort;
+  uiState.page = 1;
+  _updateView();
+}
+
+function goToPage(n){
+  uiState.page = n;
+  const grid = document.getElementById('libraryGrid');
+  if(grid) grid.scrollIntoView({ behavior:'smooth', block:'start' });
+  _updateView();
+}
+
+function clearFilters(){
+  uiState.search   = '';
+  uiState.category = 'all';
+  uiState.type     = 'all';
+  uiState.sort     = 'name';
+  uiState.page     = 1;
+  uiState.favs     = false;  // [4.0]
+  uiState.recent   = false;  // [4.0]
+  uiState.sub      = '';     // [5]
+  const si = document.getElementById('searchInput');
+  if(si) si.value = '';
+  const ss = document.getElementById('sortSelect');
+  if(ss) ss.value = 'name';
+  _updateView();
+}
+
+function clearSearch(){
+  uiState.search = '';
+  uiState.page   = 1;
+  const si = document.getElementById('searchInput');
+  if(si) si.value = '';
+  _updateView();
+}
+
+// ── SINCRONIZACIÓN DE CHIPS (sin re-render) ──
+//   Actualiza active classes en los chips existentes.
+//   Más eficiente que re-crear el DOM en cada interacción.
+function _syncChipStates(){
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    const active = btn.dataset.cat === uiState.category;
+    btn.classList.toggle('active', active);
+    if(btn.dataset.cat !== 'all'){
+      const col = catColorHex(btn.dataset.cat);
+      btn.style.cssText = active ? `border-color:${col}55;color:${col};background:${col}12;` : '';
+    } else {
+      btn.style.cssText = '';
+    }
+  });
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    const active = btn.dataset.type === uiState.type;
+    btn.classList.toggle('active', active);
+    if(btn.dataset.type !== 'all'){
+      const col = TYPE_COLORS[btn.dataset.type] || '#5a6a85';
+      btn.style.cssText = active ? `border-color:${col}55;color:${col};background:${col}12;` : '';
+    } else {
+      btn.style.cssText = '';
+    }
+  });
+}
+
+// ── RENDERIZAR FILTROS (una vez tras cargar DB) ─
+function renderFilters(){
+  renderCategoryChips();
+  renderTypeChips();
+  renderSidebar();   // [5] panel lateral de categorías/subcategorías
+}
+
+// Alias para compatibilidad con fases anteriores
+function renderCategories(){ renderCategoryChips(); }
+
+function renderCategoryChips(){
+  const bar = document.getElementById('categoriesBar');
+  if(!bar) return;
+
+  const counts = {};
+  for(const item of DB){
+    const c = item.category||'';
+    if(c) counts[c] = (counts[c]||0) + 1;
+  }
+  const cats = Object.keys(counts).sort((a,b) => a.localeCompare(b,'es'));
+
+  bar.innerHTML = '';
+
+  const allBtn = document.createElement('button');
+  allBtn.className = `cat-btn${uiState.category==='all' ? ' active' : ''}`;
+  allBtn.dataset.cat = 'all';
+  allBtn.innerHTML = `Todos <span class="cat-count">${DB.length}</span>`;
+  allBtn.addEventListener('click', () => selectCategory('all'));
+  bar.appendChild(allBtn);
+
+  for(const cat of cats){
+    const col = catColorHex(cat);
+    const btn = document.createElement('button');
+    const active = uiState.category === cat;
+    btn.className = `cat-btn${active ? ' active' : ''}`;
+    btn.dataset.cat = cat;
+    btn.style.cssText = active ? `border-color:${col}55;color:${col};background:${col}12;` : '';
+    btn.innerHTML = `${esc(cap(cat))} <span class="cat-count">${counts[cat]}</span>`;
+    btn.addEventListener('click', () => selectCategory(cat));
+    bar.appendChild(btn);
+  }
+}
+
+function renderTypeChips(){
+  const bar = document.getElementById('typesBar');
+  if(!bar) return;
+
+  const counts = {};
+  for(const item of DB){
+    const t = item.type||'unknown';
+    counts[t] = (counts[t]||0) + 1;
+  }
+  const types = Object.keys(counts).sort((a,b) => a.localeCompare(b,'es'));
+
+  // Ocultar si hay un solo tipo
+  if(types.length <= 1){ bar.innerHTML = ''; return; }
+
+  bar.innerHTML = '';
+
+  // "Todos los tipos"
+  const allBtn = document.createElement('button');
+  allBtn.className = `type-btn${uiState.type==='all' ? ' active' : ''}`;
+  allBtn.dataset.type = 'all';
+  allBtn.innerHTML = `<span class="t-ico">🔤</span> Todos`;
+  allBtn.addEventListener('click', () => selectType('all'));
+  bar.appendChild(allBtn);
+
+  for(const type of types){
+    const icon    = TYPE_ICONS[type]  || '📄';
+    const typeCol = TYPE_COLORS[type] || '#5a6a85';
+    const active  = uiState.type === type;
+    const btn     = document.createElement('button');
+    btn.className = `type-btn${active ? ' active' : ''}`;
+    btn.dataset.type = type;
+    btn.style.cssText = active ? `border-color:${typeCol}55;color:${typeCol};background:${typeCol}12;` : '';
+    btn.innerHTML = `
+      <span class="t-ico">${icon}</span>
+      ${esc(type)}
+      <span class="t-cnt">${counts[type]}</span>`;
+    btn.addEventListener('click', () => selectType(type));
+    bar.appendChild(btn);
+  }
+}
+
+// ── BARRA DE BÚSQUEDA Y SORT ─────────────────
+//   Vincula listeners una sola vez (flag _lpBound).
+function renderSearch(){
+  const input = document.getElementById('searchInput');
+  if(input && !input._lpBound){
+    const onInput = debounce(e => {
+      uiState.search = e.target.value;
+      uiState.page   = 1;
+      _updateView();
+    }, 200);
+    input.addEventListener('input', onInput);
+    input._lpBound = true;
+  }
+
+  const ss = document.getElementById('sortSelect');
+  if(ss && !ss._lpBound){
+    ss.addEventListener('change', e => {
+      uiState.sort = e.target.value;
+      uiState.page = 1;
+      _updateView();
+    });
+    ss._lpBound = true;
+  }
+}
+
+// ── CONTADOR + CHIPS DE FILTROS ACTIVOS ──────
+function renderCounters(totalFiltered){
+  const ctEl    = document.getElementById('counterText');
+  const rnEl    = document.getElementById('resultsNum');   // compat startLoad
+  const chipsEl = document.getElementById('activeChips');
+
+  // Texto del contador
+  if(ctEl){
+    if(totalFiltered === 0){
+      ctEl.innerHTML = '0 resultados';
+    } else if(totalFiltered <= ITEMS_PER_PAGE){
+      ctEl.innerHTML = `<strong>${totalFiltered.toLocaleString('es')}</strong> ${totalFiltered===1?'resultado':'resultados'}`;
+    } else {
+      const start = (uiState.page-1)*ITEMS_PER_PAGE + 1;
+      const end   = Math.min(uiState.page*ITEMS_PER_PAGE, totalFiltered);
+      ctEl.innerHTML = `Mostrando <strong>${start}–${end}</strong> de <strong>${totalFiltered.toLocaleString('es')}</strong> items`;
+    }
+  }
+  if(rnEl) rnEl.textContent = totalFiltered; // compat
+
+  // Chips de filtros activos
+  if(!chipsEl) return;
+  const chips = [];
+  if(uiState.category !== 'all')
+    chips.push(`<span class="a-chip">${esc(cap(uiState.category))} <span class="a-chip-x" onclick="selectCategory('all')">×</span></span>`);
+  if(uiState.type !== 'all')
+    chips.push(`<span class="a-chip">${TYPE_ICONS[uiState.type]||''} ${esc(uiState.type)} <span class="a-chip-x" onclick="selectType('all')">×</span></span>`);
+  if(uiState.search.trim())
+    chips.push(`<span class="a-chip">"${esc(uiState.search.trim().slice(0,18))}" <span class="a-chip-x" onclick="clearSearch()">×</span></span>`);
+  chipsEl.innerHTML = chips.join('');
+}
+
+// ── RENDERIZAR GRID DE RESULTADOS ────────────
+//   Recibe el array ya filtrado + ordenado (de _updateView).
+//   Aplica paginación y renderiza solo la página actual.
+function renderResults(filtered){
+  const grid = document.getElementById('libraryGrid');
+  if(!grid) return;
+
+  // ── Cancelar cualquier render pendiente ───
+  LazyRenderer.cancel();
+
+  // ── Estado vacío ──────────────────────────
+  if(!filtered.length){
+    const hasFilters = uiState.search.trim() || uiState.category!=='all' ||
+                       uiState.type!=='all' || uiState.favs || uiState.recent;
+    grid.innerHTML = `
+      <div class="lib-empty">
+        <span class="ico">🔍</span>
+        <div class="ttl">${DB.length===0 ? 'La biblioteca está vacía.' : 'No se encontraron resultados.'}</div>
+        ${hasFilters && DB.length > 0 ? `
+          <div class="sub-txt">Prueba con otra búsqueda o ajusta los filtros.</div>
+          <button class="clear-btn" onclick="clearFilters()">Limpiar filtros</button>` : ''}
+      </div>`;
+    return;
+  }
+
+  // ── Página actual ─────────────────────────
+  const start = (uiState.page-1) * ITEMS_PER_PAGE;
+  const page  = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+  // ── Render progresivo vía LazyRenderer [6] ─
+  grid.innerHTML = '';
+  LazyRenderer.render(page, grid, renderCard);
+}
+
+// ── PAGINACIÓN ────────────────────────────────
+//   Genera botones con window de páginas visibles.
+//   Si totalPages <= 1: oculta el panel completo.
+function renderPagination(totalFiltered){
+  const wrap = document.getElementById('paginationWrap');
+  if(!wrap) return;
+
+  const totalPages = Math.ceil(totalFiltered / ITEMS_PER_PAGE);
+  if(totalPages <= 1){ wrap.style.display='none'; return; }
+  wrap.style.display = 'flex';
+
+  const cur  = uiState.page;
+  const prev = cur > 1;
+  const next = cur < totalPages;
+
+  // Generar números de página con puntos suspensivos
+  function pageNums(cur, total){
+    if(total <= 7) return Array.from({length:total},(_,i)=>i+1);
+    const pages = [1];
+    if(cur > 3)               pages.push('…');
+    for(let p = Math.max(2,cur-1); p <= Math.min(total-1,cur+1); p++) pages.push(p);
+    if(cur < total-2)         pages.push('…');
+    pages.push(total);
+    return pages;
+  }
+
+  const nums = pageNums(cur, totalPages);
+  const numsHtml = nums.map(p =>
+    p === '…'
+      ? `<span class="pg-num pg-dots">…</span>`
+      : `<button class="pg-num${p===cur?' pg-active':''}" onclick="goToPage(${p})">${p}</button>`
+  ).join('');
+
+  wrap.innerHTML = `
+    <button class="pg-btn" onclick="goToPage(${cur-1})" ${prev?'':'disabled'}>← Anterior</button>
+    <div class="pg-nums">${numsHtml}</div>
+    <button class="pg-btn" onclick="goToPage(${cur+1})" ${next?'':'disabled'}>Siguiente →</button>`;
+}
+
+// ── PUNTO DE ENTRADA PRINCIPAL ───────────────
+//   Mantenido por compatibilidad con Fase 3.1 y 3.2.
+//   En Fase 3.3, startLoad() llama a renderLibrary()
+//   después de construir la DB.
+function renderLibrary(){
+  _updateView();
+}
+// ── RENDERIZAR TARJETA (FASE 3.2) ────────────
+//
+//   Estructura:
+//   ┌──────────────────────┐
+//   │  thumbnail / icono   │  ← shimmer mientras carga, fallback icono por tipo
+//   │  stripe de categoría │  ← franja de 3px arriba, color determinista
+//   ├──────────────────────┤
+//   │ título (2 líneas)    │
+//   │ descripción (2 lín.) │
+//   │ [cat] sub            │
+//   │ [TIPO][FMT][PLAT]    │  ← badges
+//   └──────────────────────┘
+//
+//   No modifica lógica de filtros ni DB.
+
+function renderCard(item, idx = 0){
+  const col      = catColorHex(item.category || '');
+  const icon     = TYPE_ICONS[item.type]   || '📄';
+  const typeCol  = TYPE_COLORS[item.type]  || '#5a6a85';
+  const platCol  = PLAT_COLORS[item.platform] || '#5a6a85';
+  const platLbl  = PLAT_CFG[item.platform] || '';
+  const catLbl   = cap(item.category || '');
+  const subLbl   = item.sub ? cap(item.sub.replace(/[-_]/g,' ')) : '';
+  const fmtLbl   = (item.format || item.ext || '').toUpperCase().slice(0, 8);
+  const typeLbl  = (item.type  || '').toUpperCase();
+
+  // Stagger de animación — cap en 20 tarjetas (máx 400ms)
+  const stagger  = Math.min(idx, 20) * 20;
+
+  const card = document.createElement('div');
+  card.className  = 'lib-card';
+  card.dataset.id = item.id;
+  card.style.animationDelay = `${stagger}ms`;
+
+  // ── Thumbnail ─────────────────────────────
+  // Si thumb existe: container con shimmer, img lazy, fallback si error.
+  // Si no existe: solo icono placeholder.
+  let thumbClass = 'card-thumb';
+  let thumbInner;
+
+  if(item.thumb){
+    thumbClass += ' thumb-loading';
+    // onerror: esconder img (queda icono de fondo), quitar shimmer
+    // onload:  revelar img con transición, quitar shimmer
+    thumbInner = `
+      <img
+        src="${esc(item.thumb)}"
+        alt=""
+        loading="lazy"
+        onload="this.classList.add('img-loaded');this.closest('.card-thumb').classList.remove('thumb-loading')"
+        onerror="this.style.display='none';this.closest('.card-thumb').classList.remove('thumb-loading')"
+      >
+      <div class="thumb-ph">${icon}</div>`;
+  } else {
+    thumbInner = `<div class="thumb-ph">${icon}</div>`;
+  }
+
+  // ── Badges ────────────────────────────────
+  const badges = [];
+  if(typeLbl)
+    badges.push(`<span class="cbadge" style="color:${typeCol};background:${typeCol}1a">${esc(typeLbl)}</span>`);
+  if(fmtLbl && fmtLbl !== typeLbl)
+    badges.push(`<span class="cbadge cbadge-fmt">${esc(fmtLbl)}</span>`);
+  if(platLbl && platLbl !== 'Externo')
+    badges.push(`<span class="cbadge" style="color:${platCol};background:${platCol}18">${esc(platLbl)}</span>`);
+
+  // ── Descripción ───────────────────────────
+  const descHtml = item.desc
+    ? `<div class="card-desc">${esc(item.desc)}</div>`
+    : '';
+
+  // [4.0] Botón favorito overlay (visible on hover, siempre si is-fav)
+  const isFavedCard = _isFav(item.id);
+  const favOverlay  = `<button
+    class="card-fav-btn${isFavedCard ? ' is-fav' : ''}"
+    data-item-id="${esc(item.id)}"
+    aria-label="${isFavedCard ? 'Quitar de favoritos' : 'Añadir a favoritos'}"
+    title="${isFavedCard ? '★ En favoritos' : '☆ Añadir a favoritos'}"
+    onclick="event.stopPropagation();_cardFavToggle(this)"
+  >${isFavedCard ? '★' : '☆'}</button>`;
+
+  card.innerHTML = `
+    <div class="${thumbClass}">
+      <div class="card-stripe" style="background:${col}"></div>
+      ${thumbInner}
+      ${favOverlay}
+    </div>
+    <div class="card-body">
+      <div class="card-name" title="${esc(item.name)}">${esc(item.name)}</div>
+      ${descHtml}
+      <div class="card-cats">
+        <span class="card-cat-pill"
+          style="color:${col};background:${col}18;border:1px solid ${col}35">
+          ${esc(catLbl)}
+        </span>
+        ${subLbl ? `<span class="card-sub-label" title="${esc(subLbl)}">${esc(subLbl)}</span>` : ''}
+      </div>
+      <div class="card-badges">${badges.join('')}</div>
+    </div>`;
+
+  // Fase 4.1: clic en tarjeta → openItem() (entrada única del visor)
+  card.addEventListener('click', () => openItem(item, card));
+
+  return card;
+}
+
+// ── RENDERIZAR SKELETONS ─────────────────────
+//   [6] Ahora también popula sidebar con skeleton.
+function renderSkeletons(count = 8){
+  const grid = document.getElementById('libraryGrid');
+  if(grid){
+    grid.innerHTML = Array.from({ length: count }, () => `
+      <div class="skeleton-card">
+        <div class="skel-thumb"></div>
+        <div class="skel-body">
+          <div class="skel-line w80"></div>
+          <div class="skel-line w60"></div>
+          <div class="skel-line w45"></div>
+          <div style="display:flex;gap:5px;margin-top:4px">
+            <div class="skel-line" style="width:38px;height:16px;border-radius:4px"></div>
+            <div class="skel-line" style="width:30px;height:16px;border-radius:4px"></div>
+            <div class="skel-line" style="width:44px;height:16px;border-radius:4px"></div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Sidebar skeleton [6]
+  const sbi = document.getElementById('sidebarInner');
+  if(sbi){
+    sbi.innerHTML = `
+      <div class="sb-header">Categorías</div>` +
+      Array.from({ length: 5 }, () => `
+        <div class="sb-skel-item">
+          <div class="sb-skel-ico"></div>
+          <div class="sb-skel-lines">
+            <div class="sb-skel-line w70"></div>
+            <div class="sb-skel-line w45"></div>
+          </div>
+        </div>`).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//   FLUJO PRINCIPAL
+// ═══════════════════════════════════════════════
+
+let DB     = []; // estado global de la biblioteca
+let DB_MAP = new Map(); // [4.0] índice id→item para lookup O(1)
+
+async function startLoad(){
+  PerfMonitor._t0 = performance.now(); // [6] marca de inicio
+  document.getElementById('btnReload').disabled = true;
+  document.getElementById('btnClear').disabled  = true;
+  document.getElementById('logConsole').innerHTML = '';
+  document.getElementById('repoList').innerHTML =
+    '<div class="state-msg"><span class="ico">⏳</span>Cargando…</div>';
+  DB = [];
+  apiCallCount = 0;
+  // Resetear UIState completo (incluyendo filtros 4.0 y 5)
+  uiState.search   = '';
+  uiState.category = 'all';
+  uiState.type     = 'all';
+  uiState.sort     = 'name';
+  uiState.page     = 1;
+  uiState.favs     = false;
+  uiState.recent   = false;
+  uiState.sub      = '';     // [5]
+  const si = document.getElementById('searchInput');
+  if(si) si.value = '';
+  const ss = document.getElementById('sortSelect');
+  if(ss) ss.value = 'name';
+  // Limpiar panels de biblioteca
+  document.getElementById('categoriesBar').innerHTML = '';
+  document.getElementById('typesBar').innerHTML      = '';
+  document.getElementById('activeChips').innerHTML   = '';
+  const sbi = document.getElementById('sidebarInner');
+  if(sbi) sbi.innerHTML = '<div class="sb-empty">⏳ Cargando…</div>';
+  const ct = document.getElementById('counterText');
+  if(ct) ct.innerHTML = '—';
+  const rn = document.getElementById('resultsNum');
+  if(rn) rn.textContent = '—';
+  document.getElementById('paginationWrap').style.display = 'none';
+  renderSkeletons(8);
+  setBadge('loading','Iniciando…');
+  updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
+
+  log('══════════════════════════════','sys');
+  log('LemonPlus V1.0 — Carga iniciada','sys');
+  log('══════════════════════════════','sys');
+
+  // ── FASE 1: Configuración ──────────────────
+  log('[ FASE 1 ] Configuración','sys');
+  let repos;
+  try{
+    const raw    = await loadConfig();
+    const schema = validateConfigSchema(raw);
+    if(!schema.valid){
+      log(`✕ ${schema.error}`,'err');
+      setBadge('err','Config inválida');
+      document.getElementById('repoList').innerHTML =
+        `<div class="state-msg"><span class="ico">⚠️</span>${esc(schema.error)}</div>`;
+      document.getElementById('btnReload').disabled = false;
+      document.getElementById('btnClear').disabled  = false;
+      return;
+    }
+    repos = schema.repos
+      .map((e,i) => normalizeRepo(e,i))
+      .filter(Boolean);
+  } catch(e){
+    const msg = e.friendly || 'Error al cargar la configuración.';
+    log(`✕ ${msg}`,'err');
+    setBadge('err','Error config');
+    document.getElementById('repoList').innerHTML =
+      `<div class="state-msg"><span class="ico">⚠️</span>${esc(msg)}</div>`;
+    document.getElementById('btnReload').disabled = false;
+    document.getElementById('btnClear').disabled  = false;
+    return;
+  }
+
+  log(`${repos.length} repo(s) normalizados.`,'info');
+  renderRepoRows(repos);
+  const enabled = repos.filter(r=>r.enabled);
+  log(`${enabled.length} activo(s), ${repos.length - enabled.length} desactivado(s).`,'');
+  updateStats({ stRepos: enabled.length });
+
+  if(!enabled.length){
+    setBadge('warn','Sin repos activos');
+    updateStats({ stTotal:0, stOk:0, stCached:0, stCats:0, stApiCalls:0 });
+    document.getElementById('btnReload').disabled = false;
+    document.getElementById('btnClear').disabled  = false;
+    return;
+  }
+
+  // ── FASE 2: Carga de contenido ─────────────
+  log('[ FASE 2 ] Carga de contenido','sys');
+  setBadge('loading',`Cargando ${enabled.length} repos…`);
+
+  // Marcar como "cargando" en UI
+  enabled.forEach(r => {
+    updateRepoDot(r._id,'loading');
+    setRepoBadges(r._id,[{text:'cargando…',cls:'status-loading'}]);
+  });
+
+  // Carga en paralelo con allSettled + delay escalonado
+  const repoPromises = enabled.map((repo, idx) =>
+    delay(idx * LP.repoLoadDelay).then(() => loadRepo(repo)
+      .then(result => ({ repo, result, ok:true  }))
+      .catch(error => ({ repo, error,  ok:false }))
+    )
+  );
+
+  const settled = await Promise.allSettled(repoPromises);
+
+  let okCount     = 0;
+  let cachedCount = 0;
+
+  for(const s of settled){
+    const payload = s.value ?? { repo:null, ok:false, error:s.reason };
+    const { repo, result, error, ok } = payload;
+    if(!repo) continue;
+
+    if(!ok){
+      const msg = error?.friendly || error?.message || 'Error desconocido.';
+      log(`  ✕ ${repo.owner}/${repo.repo}: ${msg}`,'err');
+      updateRepoDot(repo._id,'err');
+      setRepoBadges(repo._id,[{text:'error',cls:'status-err'},{text:msg.slice(0,40),cls:'status-err'}]);
+      continue;
+    }
+
+    if(result.source === 'invalid'){
+      log(`  ✕ ${repo.owner}/${repo.repo}: ${result.error}`,'err');
+      updateRepoDot(repo._id,'warn');
+      setRepoBadges(repo._id,[{text:'sin estructura',cls:'status-warn'}]);
+      continue;
+    }
+
+    // ── Repo cargado correctamente ───────────
+    const isFromCache = result.fromCache === true;
+    const isStale     = result.stale === true;
+    const dotState    = isStale ? 'warn' : isFromCache ? 'cached' : 'ok';
+    const statusCls   = isStale ? 'status-warn' : isFromCache ? 'status-cached' : 'status-ok';
+    const statusText  = isStale ? 'caché expirada' : isFromCache ? `caché (${result.source})` : 'actualizado';
+    const methodCls   = result.source === 'manifest' ? 'method-manifest' : 'method-tree';
+    const methodText  = result.source.startsWith('cache') ? '' : result.source;
+
+    updateRepoDot(repo._id, dotState);
+    const badges = [
+      { text:statusText,          cls:statusCls },
+      ...(methodText ? [{text:methodText, cls:methodCls}] : []),
+      { text:`${result.items.length} items`, cls:'items-count' },
+    ];
+    setRepoBadges(repo._id, badges);
+
+    // Añadir items al DB global
+    DB.push(...result.items);
+    okCount++;
+    if(isFromCache) cachedCount++;
+  }
+
+  // ── Actualizar caché combinada ─────────────
+  if(DB.length) setCombinedCache(DB);
+
+  // [4.0] Construir índice DB_MAP para lookups O(1)
+  DB_MAP.clear();
+  DB.forEach(item => DB_MAP.set(item.id, item));
+
+  // [6] Construir índices de búsqueda y filtro
+  IndexManager.build(DB);
+
+  // [6] Verificación de integridad
+  IntegrityChecker.run(DB);
+
+  // ── Estadísticas finales ───────────────────
+  const cats = new Set(DB.map(i=>i.category).filter(Boolean));
+  updateStats({
+    stTotal:    DB.length,
+    stOk:       okCount,
+    stCached:   cachedCount,
+    stCats:     cats.size,
+    stApiCalls: apiCallCount,
+  });
+
+  // [6] Registrar tiempos en PerfMonitor
+  PerfMonitor.recordLoad(
+    performance.now() - PerfMonitor._t0,
+    DB.length, apiCallCount, cachedCount,
+    enabled.length - okCount
+  );
+
+  // ── Biblioteca ────────────────────────────
+  renderFilters();
+  PersistenceManager.restore();  // [6] restaurar estado guardado
+  renderLibrary();
+
+  // [4.0] Actualizar contadores persistentes
+  renderFavCount();
+  HistoryManager._updateBadge();
+
+  // ── Badge final ───────────────────────────
+  const failCount = enabled.length - okCount;
+  if(okCount === 0){
+    setBadge('err','Sin repos válidos');
+    log('✕ Ningún repositorio pudo cargarse.','err');
+  } else if(failCount > 0){
+    setBadge('warn',`${DB.length} items · ${failCount} repo(s) con error`);
+    log(`⚠ ${okCount} OK, ${failCount} con error. ${DB.length} items totales.`,'warn');
+  } else {
+    setBadge('ok',`✓ ${DB.length} items · ${apiCallCount} API call(s)`);
+    log(`✓ Carga completada — ${DB.length} items, ${cats.size} categorías, ${apiCallCount} API call(s) a GitHub.`,'ok');
+  }
+
+  log('══════════════════════════════','sys');
+  log('LEMONPLUS V1.0 RELEASE — Biblioteca lista.','sys');
+  log('══════════════════════════════','sys');
+  if(DEBUG) PerfMonitor.report();
+  else debugLog('Carga completa. PerfMonitor disponible en consola.');
+
+  document.getElementById('btnReload').disabled = false;
+  document.getElementById('btnClear').disabled  = false;
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 3.4 — MODAL + TOAST + HELPERS
+// ═══════════════════════════════════════════════
+
+// ── UTILIDAD: FORMATO DE TAMAÑO ──────────────
+function formatSize(bytes){
+  if(!bytes || bytes <= 0) return '—';
+  if(bytes < 1024)         return `${bytes} B`;
+  if(bytes < 1048576)      return `${(bytes/1024).toFixed(1)} KB`;
+  if(bytes < 1073741824)   return `${(bytes/1048576).toFixed(1)} MB`;
+  return `${(bytes/1073741824).toFixed(2)} GB`;
+}
+
+// ── CLIPBOARD HELPER ─────────────────────────
+//   Intenta navigator.clipboard primero.
+//   Fallback: execCommand('copy') para contextos sin permiso o HTTP.
+const ClipboardHelper = {
+  async copy(text){
+    if(navigator.clipboard?.writeText){
+      try{ await navigator.clipboard.writeText(text); return true; }
+      catch{ /* fallthrough */ }
+    }
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch{ return false; }
+  },
+};
+
+// ── SHARE HELPER ─────────────────────────────
+//   Usa navigator.share si está disponible.
+//   Si no, o si falla, copia el enlace al portapapeles.
+const ShareHelper = {
+  async share(item){
+    const url = item.url || '';
+    if(!url) return 'no-url';
+    const data = { title:item.name||'', text:item.desc||item.name||'', url };
+
+    if(navigator.share){
+      try{
+        await navigator.share(data);
+        return 'shared';
+      } catch(e){
+        if(e.name === 'AbortError') return 'cancelled';
+        // share falló por otra razón → caer en copy
+      }
+    }
+    const ok = await ClipboardHelper.copy(url);
+    return ok ? 'copied' : 'failed';
+  },
+};
+
+// ── TOAST MANAGER ─────────────────────────────
+//   Sistema de notificaciones reutilizable.
+//   Tipos: success | error | warn | info
+//   Características: cola, autocierre, animación entrada/salida.
+const ToastManager = {
+  _el: null,
+  _ICONS: { success:'✓', error:'✕', warn:'⚠', info:'ℹ' },
+
+  init(){
+    this._el = document.getElementById('toastContainer');
+  },
+
+  show(msg, type = 'info', duration = 3200){
+    if(!this._el) return;
+    const toast = document.createElement('div');
+    toast.className = `lp-toast ${type}`;
+    toast.setAttribute('role','alert');
+    toast.innerHTML = `
+      <span class="t-ico ${type}">${this._ICONS[type]||'ℹ'}</span>
+      <span class="t-msg">${esc(msg)}</span>`;
+
+    const dismiss = () => {
+      toast.classList.add('t-out');
+      setTimeout(() => toast.remove(), 220);
+    };
+    toast.addEventListener('click', dismiss);
+    this._el.appendChild(toast);
+    setTimeout(dismiss, duration);
+  },
+
+  success(msg, dur){ this.show(msg, 'success', dur); },
+  error(msg, dur)  { this.show(msg, 'error',   dur); },
+  warn(msg, dur)   { this.show(msg, 'warn',    dur); },
+  info(msg, dur)   { this.show(msg, 'info',    dur); },
+};
+
+// ── FAVORITOS (básico, preparado para Fase 3.5) ──
+//   Persiste en localStorage bajo la misma clave que define LP.cacheKeyFavs.
+//   ModalManager actualiza el botón en tiempo real.
+//   La integración completa de UI de favoritos se implementará en Fase 3.5.
+const _favs = new Set(
+  JSON.parse(localStorage.getItem(LP.cacheKeyFavs) || '[]')
+);
+
+function _favToggle(id){
+  if(_favs.has(id)) _favs.delete(id); else _favs.add(id);
+  try{ localStorage.setItem(LP.cacheKeyFavs, JSON.stringify([..._favs])); }
+  catch(e){ ToastManager.warn('No se pudo guardar en localStorage.'); }
+  return _favs.has(id);
+}
+
+function _isFav(id){ return _favs.has(id); }
+
+// ── MODAL MANAGER ────────────────────────────
+//   Una única instancia de modal en el DOM.
+//   Solo actualiza el contenido en cada apertura.
+//
+//   Responsabilidades:
+//   - Abrir / cerrar con animación
+//   - Poblar con datos del item
+//   - Focus trap (Tab / Shift+Tab)
+//   - Retorno del foco al elemento disparador
+//   - Cerrar con ESC, clic en backdrop, botón X
+//   - Acciones: abrir, copiar, compartir, favorito
+const ModalManager = {
+  _item:    null,  // item actual en el modal
+  _trigger: null,  // card que lo abrió (para retorno de foco)
+  _kh:      null,  // keydown handler (se remueve al cerrar)
+  _open:    false,
+
+  init(){
+    document.getElementById('mdBackdrop')
+      .addEventListener('click', () => this.close());
+  },
+
+  // ── Apertura ──────────────────────────────
+  open(item, triggerEl){
+    this._item    = item;
+    this._trigger = triggerEl || null;
+    this._populate(item);
+    this._show();
+    // [4.0] Registrar en historial y actualizar contadores
+    HistoryManager.add(item.id);
+    renderFavCount();
+  },
+
+  // ── Cierre con animación ──────────────────
+  close(){
+    if(!this._open) return;
+    const box = document.getElementById('mdBox');
+    box.classList.add('md-out');
+    setTimeout(() => {
+      document.getElementById('lpModal').classList.add('hidden');
+      box.classList.remove('md-out');
+      document.body.classList.remove('modal-open');
+      if(this._kh){ document.removeEventListener('keydown', this._kh); this._kh = null; }
+      if(this._trigger) this._trigger.focus();
+      this._open = false;
+    }, 180);
+  },
+
+  // ── Mostrar ───────────────────────────────
+  _show(){
+    document.getElementById('lpModal').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    this._open = true;
+
+    // Focus al primer elemento interactivo tras la animación
+    setTimeout(() => {
+      const firstFocusable = document.getElementById('mdBox').querySelector(
+        'button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
+      );
+      if(firstFocusable) firstFocusable.focus();
+    }, 60);
+
+    // Keydown: ESC + focus trap
+    this._kh = (e) => {
+      if(e.key === 'Escape'){ this.close(); return; }
+      if(e.key !== 'Tab') return;
+
+      const box = document.getElementById('mdBox');
+      const focusable = [...box.querySelectorAll(
+        'button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
+      )];
+      if(focusable.length < 2) return;
+
+      const first = focusable[0];
+      const last  = focusable[focusable.length - 1];
+
+      if(e.shiftKey){
+        if(document.activeElement === first){ e.preventDefault(); last.focus(); }
+      } else {
+        if(document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', this._kh);
+  },
+
+  // ── Poblar contenido ─────────────────────
+  _populate(item){
+    const col     = catColorHex(item.category || '');
+    const icon    = TYPE_ICONS[item.type]     || '📄';
+    const typeCol = TYPE_COLORS[item.type]    || '#5a6a85';
+    const platCol = PLAT_COLORS[item.platform]|| '#5a6a85';
+    const platLbl = PLAT_CFG[item.platform]   || '—';
+    const fmtLbl  = (item.format || item.ext  || '—').toUpperCase().slice(0,10);
+    const typeLbl = (item.type   || '—').toUpperCase();
+    const isFaved = _isFav(item.id || '');
+
+    // Origen (_origin puede faltar si el item viene de versiones antiguas de caché)
+    const o        = item._origin || {};
+    const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : '—';
+    const pathDisp = o.sourcePath || '—';
+    const viaDisp  = o.loadedVia  || '—';
+
+    // Helper: fila de metadato
+    const row = (k, v, extra = '') =>
+      `<span class="mk">${esc(k)}</span><span class="mv ${extra}">${v}</span>`;
+
+    // Thumbnail: imagen si existe + icono de fondo siempre
+    const thumbHtml = item.thumb
+      ? `<img src="${esc(item.thumb)}" alt="" loading="lazy"
+           onload="this.classList.add('md-img-loaded')"
+           onerror="this.style.display='none'">
+         <div class="md-thumb-icon">${icon}</div>`
+      : `<div class="md-thumb-icon">${icon}</div>`;
+
+    // Etiquetas
+    const tagsHtml = Array.isArray(item.tags) && item.tags.length
+      ? item.tags.map(t => `<span class="md-tag">${esc(t)}</span>`).join('')
+      : `<span class="md-tag md-tag-empty">Sin etiquetas</span>`;
+
+    document.getElementById('mdScroll').innerHTML = `
+
+      <!-- ── Hero ──────────────────────────── -->
+      <div class="md-hero">
+        <div class="md-thumb">${thumbHtml}</div>
+        <div class="md-hero-body">
+          <div class="md-title" id="mdTitle">${esc(item.name || 'Sin nombre')}</div>
+          ${item.desc ? `<div class="md-desc">${esc(item.desc)}</div>` : ''}
+          <div class="md-hero-badges">
+            <span class="cbadge"
+              style="color:${col};background:${col}18;border:1px solid ${col}35">
+              ${esc(cap(item.category || '—'))}
+            </span>
+            <span class="cbadge" style="color:${typeCol};background:${typeCol}1a">
+              ${esc(typeLbl)}
+            </span>
+            <span class="cbadge cbadge-fmt">${esc(fmtLbl)}</span>
+            ${platLbl !== '—' ? `<span class="cbadge" style="color:${platCol};background:${platCol}18">${esc(platLbl)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Detalles ──────────────────────── -->
+      <div class="md-section">
+        <div class="md-section-title">Detalles</div>
+        <div class="md-meta">
+          ${row('Categoría',    esc(item.category  || '—'), !item.category  ? 'mv-muted' : '')}
+          ${row('Subcategoría', esc(item.sub        || '—'), !item.sub       ? 'mv-muted' : '')}
+          ${row('Tipo',         esc(item.type       || '—'))}
+          ${row('Formato',      esc(fmtLbl))}
+          ${row('Plataforma',   esc(platLbl))}
+          ${row('Fecha',        esc(item.fecha      || '—'), !item.fecha     ? 'mv-muted' : '')}
+          ${row('Tamaño',       esc(formatSize(item.size || 0)))}
+          ${row('Repositorio',  `<span class="mv-mono">${esc(repoDisp)}</span>`)}
+          ${row('Origen carga', esc(viaDisp))}
+          ${row('Ruta',         `<span class="mv-mono">${esc(pathDisp)}</span>`)}
+        </div>
+      </div>
+
+      <!-- ── Etiquetas ─────────────────────── -->
+      <div class="md-section">
+        <div class="md-section-title">Etiquetas</div>
+        <div class="md-tags">${tagsHtml}</div>
+      </div>
+
+      <!-- ── URL del recurso ───────────────── -->
+      <div class="md-section">
+        <div class="md-section-title">URL del recurso</div>
+        <div class="md-url">${esc(item.url || '—')}</div>
+      </div>
+
+      <!-- ── Acciones ──────────────────────── -->
+      <div class="md-actions">
+        <button class="md-btn md-btn-primary" id="mdBtnOpen"
+          onclick="ModalManager._openResource()"
+          ${!item.url ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>
+          ↗ Abrir recurso
+        </button>
+        <button class="md-btn md-btn-ghost" id="mdBtnCopy"
+          onclick="ModalManager._copyLink()"
+          ${!item.url ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>
+          🔗 Copiar enlace
+        </button>
+        <button class="md-btn md-btn-ghost" id="mdBtnShare"
+          onclick="ModalManager._share()"
+          ${!item.url ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>
+          ⬆ Compartir
+        </button>
+        <button class="md-btn md-btn-download" id="mdBtnDownload"
+          onclick="ModalManager._download()"
+          ${!item.url ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>
+          ⬇ Descargar
+        </button>
+        <button class="md-btn md-btn-fav${isFaved ? ' is-fav' : ''}" id="mdBtnFav"
+          onclick="ModalManager._toggleFav()"
+          aria-pressed="${isFaved}">
+          ${isFaved ? '❤ Favorito' : '♡ Favorito'}
+        </button>
+        <button class="md-btn md-btn-ghost" style="margin-left:auto"
+          onclick="ModalManager.close()" aria-label="Cerrar modal">
+          ✕ Cerrar
+        </button>
+      </div>`;
+
+    // Sincronizar aria-labelledby
+    document.getElementById('lpModal')
+      .setAttribute('aria-labelledby', 'mdTitle');
+  },
+
+  // ── Acciones ─────────────────────────────
+  _openResource(){
+    const url = this._item?.url;
+    if(!url){ ToastManager.warn('Este elemento no tiene URL disponible.'); return; }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  },
+
+  async _copyLink(){
+    const url = this._item?.url;
+    if(!url){ ToastManager.warn('Este elemento no tiene URL disponible.'); return; }
+    const ok = await ClipboardHelper.copy(url);
+    ok
+      ? ToastManager.success('Enlace copiado al portapapeles.')
+      : ToastManager.error('No se pudo copiar. Copia la URL manualmente.');
+  },
+
+  async _share(){
+    const result = await ShareHelper.share(this._item || {});
+    if(result === 'shared')    ToastManager.success('Compartido correctamente.');
+    else if(result === 'copied') ToastManager.info('Enlace copiado (share no disponible en este navegador).');
+    else if(result === 'failed') ToastManager.error('No se pudo compartir ni copiar el enlace.');
+    else if(result === 'no-url') ToastManager.warn('Este elemento no tiene URL disponible.');
+    // 'cancelled': usuario canceló → sin toast
+  },
+
+  // [4.0] Descargar recurso
+  //   Intenta descarga directa via atributo download.
+  //   Para recursos cross-origin el navegador abrirá nueva pestaña
+  //   (comportamiento esperado según spec).
+  _download(){
+    const item = this._item;
+    const url  = item?.url;
+    if(!url){ ToastManager.warn('Sin URL disponible para descargar.'); return; }
+    const filename = (item.name || 'descarga') + (item.ext ? `.${item.ext}` : '');
+    const a = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    a.target   = '_blank';
+    a.rel      = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    ToastManager.info('Descarga iniciada.');
+  },
+
+  _toggleFav(){
+    const id = this._item?.id;
+    if(!id){ ToastManager.warn('No se puede guardar este elemento.'); return; }
+    const isFaved = _favToggle(id);
+
+    // Actualizar botón del modal
+    const btn = document.getElementById('mdBtnFav');
+    if(btn){
+      btn.classList.toggle('is-fav', isFaved);
+      btn.setAttribute('aria-pressed', isFaved);
+      // Animación en el botón del modal
+      btn.classList.remove('star-pop');
+      void btn.offsetWidth;
+      btn.classList.add('star-pop');
+      btn.textContent = isFaved ? '❤ Favorito' : '♡ Favorito';
+    }
+
+    // [4.0] Sincronizar botón overlay de la tarjeta en el grid
+    const cardBtn = document.querySelector(`.card-fav-btn[data-item-id="${CSS.escape(id)}"]`);
+    if(cardBtn){
+      cardBtn.textContent = isFaved ? '★' : '☆';
+      cardBtn.classList.toggle('is-fav', isFaved);
+      cardBtn.setAttribute('aria-label', isFaved ? 'Quitar de favoritos' : 'Añadir a favoritos');
+    }
+
+    // [4.0] Si filtro favoritos activo, actualizar vista
+    if(uiState.favs) _updateView();
+
+    // [4.0] Actualizar contador
+    renderFavCount();
+
+    isFaved
+      ? ToastManager.success('Añadido a favoritos.')
+      : ToastManager.info('Eliminado de favoritos.');
+  },
+};
+
+// ═══════════════════════════════════════════════
+//   FASE 4.0 — INTERACCIÓN COMPLETA
+//   Historial · Favoritos · Recientes · Descargar
+// ═══════════════════════════════════════════════
+
+// ── HISTORY MANAGER ──────────────────────────
+//   Registra automáticamente cada item abierto.
+//   Máximo 50 entradas. Elimina antiguos (FIFO).
+//   Guarda en localStorage con clave fija.
+const HistoryManager = {
+  KEY: 'lp10_history',
+  MAX: 50,
+  _data: [],
+
+  init(){
+    try{
+      this._data = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+    } catch{ this._data = []; }
+  },
+
+  // Añade o mueve al frente si ya existe
+  add(id){
+    if(!id) return;
+    this._data = this._data.filter(h => h.id !== id);
+    this._data.unshift({ id, ts: Date.now() });
+    if(this._data.length > this.MAX)
+      this._data = this._data.slice(0, this.MAX);
+    this._save();
+    this._updateBadge();
+  },
+
+  // Devuelve historial completo, más reciente primero
+  getRecent(){ return this._data; },
+
+  count(){ return this._data.length; },
+
+  _save(){
+    try{ localStorage.setItem(this.KEY, JSON.stringify(this._data)); }
+    catch{}
+  },
+
+  _updateBadge(){
+    const el = document.getElementById('recentBadge');
+    if(el) el.textContent = this._data.length;
+  },
+};
+
+// ── CONTADOR DE FAVORITOS ────────────────────
+//   Actualiza el badge del botón "Solo Favoritos".
+//   Llamado en _favToggle y al iniciar.
+function renderFavCount(){
+  const badge = document.getElementById('favBadge');
+  const ico   = document.getElementById('favIco');
+  const count = _favs.size;
+  if(badge) badge.textContent = count;
+  if(ico)   ico.textContent   = count > 0 ? '★' : '☆';
+}
+
+// ── TOGGLES DE FILTROS RÁPIDOS ───────────────
+//   Mutuamente exclusivos: activar uno desactiva el otro.
+function toggleFavFilter(){
+  uiState.favs   = !uiState.favs;
+  if(uiState.favs) uiState.recent = false;
+  uiState.page   = 1;
+  _updateView();
+}
+
+function toggleRecentFilter(){
+  uiState.recent = !uiState.recent;
+  if(uiState.recent) uiState.favs = false;
+  uiState.page   = 1;
+  _updateView();
+}
+
+// ── SINCRONIZACIÓN DE BOTONES RÁPIDOS ────────
+//   Actualiza estado visual de "Solo Favoritos" y "Recientes"
+//   sin re-crear el DOM. Llamado por _updateView().
+function _syncQuickFilters(){
+  const favBtn = document.getElementById('btnFavFilter');
+  const recBtn = document.getElementById('btnRecentFilter');
+  if(favBtn){
+    const on = uiState.favs;
+    favBtn.classList.toggle('qf-fav-active', on);
+    favBtn.classList.toggle('qf-active', false);
+    favBtn.setAttribute('aria-pressed', on);
+  }
+  if(recBtn){
+    const on = uiState.recent;
+    recBtn.classList.toggle('qf-active', on);
+    recBtn.setAttribute('aria-pressed', on);
+  }
+}
+
+// ── TOGGLE FAVORITO DESDE TARJETA ────────────
+//   Accionado por el botón overlay de la tarjeta.
+//   Sincroniza con el modal si el mismo item está abierto.
+//   Animación star-pop en el botón pulsado.
+function _cardFavToggle(btn){
+  const id = btn.dataset.itemId;
+  if(!id) return;
+
+  const isFaved = _favToggle(id);
+  btn.textContent = isFaved ? '★' : '☆';
+  btn.classList.toggle('is-fav', isFaved);
+  btn.setAttribute('aria-label', isFaved ? 'Quitar de favoritos' : 'Añadir a favoritos');
+  btn.title = isFaved ? '★ En favoritos' : '☆ Añadir a favoritos';
+
+  // Animación
+  btn.classList.remove('star-pop');
+  void btn.offsetWidth; // reflow para reiniciar
+  btn.classList.add('star-pop');
+
+  // Sincronizar botón del modal si el mismo item está visible
+  if(ModalManager._item?.id === id){
+    const mdBtn = document.getElementById('mdBtnFav');
+    if(mdBtn){
+      mdBtn.classList.toggle('is-fav', isFaved);
+      mdBtn.setAttribute('aria-pressed', isFaved);
+      mdBtn.textContent = isFaved ? '❤ Favorito' : '♡ Favorito';
+    }
+  }
+
+  // Si el filtro de favoritos está activo, actualizar vista
+  if(uiState.favs) _updateView();
+
+  renderFavCount();
+  ToastManager[isFaved ? 'success' : 'info'](
+    isFaved ? 'Añadido a favoritos.' : 'Eliminado de favoritos.'
+  );
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 4.1 — ITEMVIEWER
+//   Visor de items completamente separado del
+//   ModalManager (Fase 3.4). No lo modifica.
+//
+//   Entrada pública única: openItem(item, triggerEl)
+//   Todos los sub-métodos son privados al módulo.
+//
+//   Métodos requeridos por la arquitectura:
+//   • ItemViewer.renderItemViewer(item)
+//   • ItemViewer.updateViewer(item)
+//   • ItemViewer.bindViewerEvents()
+//   • ItemViewer.open(item, triggerEl)
+//   • ItemViewer.close()
+// ═══════════════════════════════════════════════
+
+// ── FUNCIÓN DE ENTRADA GLOBAL ────────────────
+//   Punto único de acceso para abrir el visor.
+//   Gestiona historial, contadores y delega
+//   el render al ItemViewer.
+//   renderCard() llama a esta función al hacer clic.
+function openItem(item, triggerEl){
+  if(!item) return;
+  HistoryManager.add(item.id);       // registro en historial
+  renderFavCount();                   // actualizar badge ☆/★
+  HistoryManager._updateBadge();     // actualizar badge "Recientes"
+  if(uiState.recent) _updateView();  // refrescar filtro si está activo
+  ItemViewer.open(item, triggerEl);  // abrir visor
+}
+
+// ── ITEMVIEWER ────────────────────────────────
+const ItemViewer = {
+
+  // Estado interno
+  _item:    null,   // item actualmente mostrado
+  _trigger: null,   // elemento DOM que abrió el visor
+  _kh:      null,   // keydown handler (se remueve al cerrar)
+  _open:    false,  // bandera de estado
+
+  // ── init ────────────────────────────────────
+  //   Vincula backdrop y botón X.
+  //   Se llama una vez en el arranque.
+  init(){
+    document.getElementById('ivBackdrop')
+      .addEventListener('click', () => this.close());
+    document.getElementById('ivClose')
+      .addEventListener('click', () => this.close());
+  },
+
+  // ── open ────────────────────────────────────
+  //   Establece el item activo, renderiza el
+  //   contenido y muestra el visor con animación.
+  open(item, triggerEl){
+    this._item    = item;
+    this._trigger = triggerEl || null;
+    this.renderItemViewer(item);   // construir DOM interno
+    this._show();                  // mostrar con animación
+  },
+
+  // ── close ───────────────────────────────────
+  //   Cierra con animación inversa, restaura foco
+  //   y limpia el keydown handler.
+  close(){
+    if(!this._open) return;
+    const box = document.getElementById('ivBox');
+    box.classList.add('iv-closing');
+    setTimeout(() => {
+      document.getElementById('lpItemViewer').classList.add('iv-hidden');
+      box.classList.remove('iv-closing');
+      document.body.classList.remove('modal-open');
+      if(this._kh){
+        document.removeEventListener('keydown', this._kh);
+        this._kh = null;
+      }
+      if(this._trigger) this._trigger.focus();
+      this._open = false;
+    }, 200);
+  },
+
+  // ── _show ────────────────────────────────────
+  //   Muestra el overlay, bloquea el scroll del
+  //   body y activa el focus trap + ESC.
+  _show(){
+    document.getElementById('lpItemViewer').classList.remove('iv-hidden');
+    document.body.classList.add('modal-open');
+    this._open = true;
+    this.bindViewerEvents();
+
+    // Focus al primer elemento interactivo tras la animación
+    setTimeout(() => {
+      const box = document.getElementById('ivBox');
+      const first = box.querySelector(
+        'button:not([disabled]),[href],input,select,[tabindex]:not([tabindex="-1"])'
+      );
+      if(first) first.focus();
+    }, 80);
+  },
+
+  // ── bindViewerEvents ────────────────────────
+  //   Registra el handler de teclado (ESC + Tab trap).
+  //   Se re-registra en cada apertura para evitar fugas.
+  bindViewerEvents(){
+    if(this._kh) document.removeEventListener('keydown', this._kh);
+
+    this._kh = (e) => {
+      if(e.key === 'Escape'){ this.close(); return; }
+      if(e.key !== 'Tab') return;
+
+      const box = document.getElementById('ivBox');
+      const focusable = [...box.querySelectorAll(
+        'button:not([disabled]),[href],input,select,[tabindex]:not([tabindex="-1"])'
+      )];
+      if(focusable.length < 2) return;
+
+      const first = focusable[0];
+      const last  = focusable[focusable.length - 1];
+      if(e.shiftKey){
+        if(document.activeElement === first){ e.preventDefault(); last.focus(); }
+      } else {
+        if(document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', this._kh);
+  },
+
+  // ── updateViewer ────────────────────────────
+  //   Actualiza el contenido del visor cuando el
+  //   item ya está mostrado (sin re-animar).
+  //   Útil para futuras fases (e.g. navegación).
+  updateViewer(item){
+    if(!item) return;
+    this._item = item;
+    this.renderItemViewer(item);
+  },
+
+  // ── renderItemViewer ────────────────────────
+  //   Construye todo el HTML interno del visor.
+  //   Usa los sistemas de datos existentes:
+  //   TYPE_ICONS, TYPE_COLORS, PLAT_COLORS, PLAT_CFG,
+  //   catColorHex, formatSize, _isFav.
+  //   No accede a GitHub — solo lee el item de DB.
+  renderItemViewer(item){
+    // ── Resolución de datos con fallbacks ─────
+    const name     = item.name     || 'Sin nombre';
+    const desc     = item.desc     || '';
+    const category = item.category || '';
+    const sub      = item.sub      || '';
+    const type     = item.type     || 'unknown';
+    const format   = (item.format  || item.ext || '').toUpperCase().slice(0,10) || 'No disponible';
+    const platform = item.platform || '';
+    const platLbl  = PLAT_CFG[platform] || 'No disponible';
+    const size     = formatSize(item.size || 0);
+    const fecha    = item.fecha    || 'No disponible';
+    const tags     = Array.isArray(item.tags) && item.tags.length ? item.tags : [];
+    const url      = item.url      || '';
+    const isFaved  = _isFav(item.id || '');
+
+    // Datos de origen (_origin puede faltar en ítems de caché antigua)
+    const o        = item._origin || {};
+    const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : 'No disponible';
+    const viaDisp  = o.loadedVia  || 'No disponible';
+    const pathDisp = o.sourcePath || 'No disponible';
+
+    // ── Colores ───────────────────────────────
+    const col      = catColorHex(category);
+    const typeCol  = TYPE_COLORS[type]    || '#5a6a85';
+    const platCol  = PLAT_COLORS[platform]|| '#5a6a85';
+
+    // ── Icono del tipo ────────────────────────
+    const icon     = TYPE_ICONS[type] || '📄';
+    const typeLbl  = type.toUpperCase();
+
+    // ── Helper: fila de metadato ──────────────
+    const row = (k, v, empty = false) => `
+      <span class="iv-key">${esc(k)}</span>
+      <span class="iv-val${empty ? ' iv-empty' : ''}">${v}</span>`;
+
+    const mono = (v) => `<span class="iv-val-mono">${esc(v)}</span>`;
+
+    const nvl = (v) => v && v !== 'No disponible'
+      ? esc(v)
+      : `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`;
+
+    // ── Thumbnail / placeholder ───────────────
+    const heroImg = item.thumb
+      ? `<img
+           id="ivHeroImg"
+           class="iv-hero-img"
+           src="${esc(item.thumb)}"
+           alt=""
+           loading="eager"
+           onload="this.classList.add('iv-img-loaded')"
+           onerror="this.style.display='none'"
+         >`
+      : '';
+
+    // ── Badges de la sección superior ─────────
+    const badges = [];
+    if(category)
+      badges.push(`<span class="iv-badge iv-badge-cat"
+        style="color:${col};background:${col}18;border:1px solid ${col}35">${esc(cap(category))}</span>`);
+    badges.push(`<span class="iv-badge iv-badge-type"
+      style="color:${typeCol};background:${typeCol}1a;border:1px solid ${typeCol}35">${esc(typeLbl)}</span>`);
+    if(format && format !== 'NO DISPONIBLE')
+      badges.push(`<span class="iv-badge iv-badge-fmt">${esc(format)}</span>`);
+    if(platLbl && platLbl !== 'No disponible')
+      badges.push(`<span class="iv-badge iv-badge-plat"
+        style="color:${platCol};background:${platCol}18;border:1px solid ${platCol}35">${esc(platLbl)}</span>`);
+    if(repoDisp && repoDisp !== 'No disponible')
+      badges.push(`<span class="iv-badge iv-badge-repo">${esc(repoDisp)}</span>`);
+
+    // ── Tags ──────────────────────────────────
+    const tagsHtml = tags.length
+      ? tags.map(t => `<span class="iv-tag">${esc(t)}</span>`).join('')
+      : `<span class="iv-tag iv-tag-empty">Sin etiquetas</span>`;
+
+    // ── Acciones ─────────────────────────────
+    const noUrl = !url;
+    const disabledAttr = noUrl ? 'disabled' : '';
+
+    // ── Build HTML ────────────────────────────
+    document.getElementById('ivScroll').innerHTML = `
+
+      <!-- Hero con imagen / placeholder -->
+      <div class="iv-hero" role="img" aria-label="${esc(name)}">
+        <div class="iv-hero-stripe" style="background:${col}"></div>
+        ${heroImg}
+        <div class="iv-hero-ph">${icon}</div>
+        <div class="iv-hero-gradient"></div>
+        <div class="iv-hero-overlay">
+          <div class="iv-hero-type">
+            <span class="iv-type-icon">${icon}</span>
+            <span class="iv-type-label">${esc(typeLbl)}</span>
+          </div>
+          <div class="iv-hero-title" id="ivTitle">${esc(name)}</div>
+        </div>
+      </div>
+
+      <!-- Descripción (si existe) -->
+      ${desc ? `<div class="iv-desc">${esc(desc)}</div>` : ''}
+
+      <!-- Badges resumen -->
+      <div class="iv-badges">${badges.join('')}</div>
+
+      <!-- Sección: Detalles del item -->
+      <div class="iv-section">
+        <div class="iv-section-title">Detalles</div>
+        <div class="iv-meta">
+          ${row('Categoría',    !category    ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : `<span style="color:${col};font-weight:600">${esc(cap(category))}</span>`)}
+          ${row('Subcategoría', !sub         ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : esc(cap(sub.replace(/[-_]/g,' '))))}
+          ${row('Tipo',         `<span style="color:${typeCol};font-weight:600">${esc(typeLbl)}</span>`)}
+          ${row('Formato',      format === 'NO DISPONIBLE'
+            ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`
+            : `<span class="iv-badge iv-badge-fmt" style="display:inline-block">${esc(format)}</span>`)}
+          ${row('Plataforma',   platLbl === 'No disponible'
+            ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`
+            : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`)}
+          ${row('Tamaño',       size === '—' ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : esc(size))}
+          ${row('Fecha',        nvl(fecha))}
+        </div>
+      </div>
+
+      <!-- Sección: Origen del recurso -->
+      <div class="iv-section">
+        <div class="iv-section-title">Origen</div>
+        <div class="iv-meta">
+          ${row('Repositorio', nvl(repoDisp))}
+          ${row('Método carga', nvl(viaDisp))}
+          ${row('Ruta',         repoDisp === 'No disponible' ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : mono(pathDisp))}
+          ${row('Fuente',       esc(item.source === 'link' ? 'Enlace externo' : item.source === 'github' ? 'GitHub (archivo)' : 'No disponible'))}
+        </div>
+      </div>
+
+      <!-- Sección: Etiquetas -->
+      <div class="iv-section">
+        <div class="iv-section-title">Etiquetas</div>
+        <div class="iv-tags">${tagsHtml}</div>
+      </div>
+
+      <!-- Sección: URL del recurso -->
+      <div class="iv-section">
+        <div class="iv-section-title">URL del recurso</div>
+        ${url
+          ? `<div class="iv-url">${esc(url)}</div>`
+          : `<div class="iv-url" style="color:var(--dim);opacity:.5">No disponible</div>`}
+      </div>
+
+      <!-- Acciones -->
+      <div class="iv-actions">
+        <button class="iv-btn iv-btn-primary" id="ivBtnOpen"
+          onclick="ItemViewer._openResource()" ${disabledAttr}
+          aria-label="Abrir recurso en nueva pestaña">
+          ↗ Abrir
+        </button>
+        <button class="iv-btn iv-btn-dl" id="ivBtnDownload"
+          onclick="ItemViewer._download()" ${disabledAttr}
+          aria-label="Descargar recurso">
+          ⬇ Descargar
+        </button>
+        <button class="iv-btn iv-btn-secondary" id="ivBtnCopy"
+          onclick="ItemViewer._copyLink()" ${disabledAttr}
+          aria-label="Copiar enlace al portapapeles">
+          🔗 Copiar enlace
+        </button>
+        <button class="iv-btn iv-btn-secondary" id="ivBtnShare"
+          onclick="ItemViewer._share()" ${disabledAttr}
+          aria-label="Compartir">
+          ⬆ Compartir
+        </button>
+        <button class="iv-btn iv-btn-fav${isFaved ? ' iv-is-fav' : ''}" id="ivBtnFav"
+          onclick="ItemViewer._toggleFav()"
+          aria-pressed="${isFaved}"
+          aria-label="${isFaved ? 'Quitar de favoritos' : 'Añadir a favoritos'}">
+          ${isFaved ? '❤ Favorito' : '♡ Favorito'}
+        </button>
+        <button class="iv-btn iv-btn-close"
+          onclick="ItemViewer.close()"
+          aria-label="Cerrar visor">
+          ✕ Cerrar
+        </button>
+      </div>`;
+
+    // Sincronizar aria-labelledby
+    document.getElementById('lpItemViewer')
+      .setAttribute('aria-labelledby', 'ivTitle');
+  },
+
+  // ── Acciones ─────────────────────────────────
+  // Implementadas con los helpers de Fase 3.4 / 4.0.
+  // Los botones están listos para expansión en fases futuras.
+
+  _openResource(){
+    const url = this._item?.url;
+    if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  },
+
+  async _copyLink(){
+    const url = this._item?.url;
+    if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
+    const ok = await ClipboardHelper.copy(url);
+    ok
+      ? ToastManager.success('Enlace copiado al portapapeles.')
+      : ToastManager.error('No se pudo copiar. Copia la URL manualmente.');
+  },
+
+  async _share(){
+    const result = await ShareHelper.share(this._item || {});
+    if(result === 'shared')    ToastManager.success('Compartido correctamente.');
+    else if(result === 'copied') ToastManager.info('Enlace copiado (share no disponible en este navegador).');
+    else if(result === 'failed') ToastManager.error('No se pudo compartir ni copiar el enlace.');
+    else if(result === 'no-url') ToastManager.warn('Sin URL disponible.');
+    // 'cancelled': usuario canceló → sin toast
+  },
+
+  _download(){
+    const item = this._item;
+    const url  = item?.url;
+    if(!url){ ToastManager.warn('Sin URL disponible para descargar.'); return; }
+    const filename = (item.name || 'descarga') + (item.ext ? `.${item.ext}` : '');
+    const a = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    a.target   = '_blank';
+    a.rel      = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    ToastManager.info('Descarga iniciada.');
+  },
+
+  _toggleFav(){
+    const id = this._item?.id;
+    if(!id){ ToastManager.warn('No se puede guardar este elemento.'); return; }
+
+    const isFaved = _favToggle(id);
+
+    // Actualizar botón del visor
+    const btn = document.getElementById('ivBtnFav');
+    if(btn){
+      btn.classList.toggle('iv-is-fav', isFaved);
+      btn.setAttribute('aria-pressed', isFaved);
+      btn.setAttribute('aria-label', isFaved ? 'Quitar de favoritos' : 'Añadir a favoritos');
+      btn.classList.remove('star-pop');
+      void btn.offsetWidth;
+      btn.classList.add('star-pop');
+      btn.textContent = isFaved ? '❤ Favorito' : '♡ Favorito';
+    }
+
+    // Sincronizar overlay en la tarjeta del grid
+    const cardBtn = document.querySelector(`.card-fav-btn[data-item-id="${CSS.escape(id)}"]`);
+    if(cardBtn){
+      cardBtn.textContent = isFaved ? '★' : '☆';
+      cardBtn.classList.toggle('is-fav', isFaved);
+      cardBtn.setAttribute('aria-label', isFaved ? 'Quitar de favoritos' : 'Añadir a favoritos');
+    }
+
+    // Sincronizar también con ModalManager si estuviera abierto con el mismo item
+    if(ModalManager._item?.id === id){
+      const mdBtn = document.getElementById('mdBtnFav');
+      if(mdBtn){
+        mdBtn.classList.toggle('is-fav', isFaved);
+        mdBtn.setAttribute('aria-pressed', isFaved);
+        mdBtn.textContent = isFaved ? '❤ Favorito' : '♡ Favorito';
+      }
+    }
+
+    if(uiState.favs) _updateView();
+    renderFavCount();
+    isFaved
+      ? ToastManager.success('Añadido a favoritos.')
+      : ToastManager.info('Eliminado de favoritos.');
+  },
+};
+
+// ═══════════════════════════════════════════════
+//   FASE 5 — SIDEBAR + NAVEGACIÓN DE BIBLIOTECA
+//   Funciones nuevas — no modifica nada anterior.
+//
+//   • renderSidebar()       — árbol categorías/subcats
+//   • updateSelection()     — sincroniza estado visual sidebar
+//   • selectSubcategory()   — activa un sub dentro de una cat
+//   • toggleSidebar()       — toggle sidebar en móvil
+//   • renderGrid()          — alias de renderResults (API pública)
+//   • renderModal(item)     — wrapper de openItem (API pública)
+//   • renderEmpty()         — alias (ya existe en renderResults)
+// ═══════════════════════════════════════════════
+
+// ── ÁRBOL DE CATEGORÍAS / SUBCATEGORÍAS ──────
+//   Construye { cat → { count, icon, color, subs:{sub→count} } }
+//   de un solo recorrido sobre DB.
+function _buildCatTree(){
+  const tree = {};
+  for(const item of DB){
+    const cat = item.category || '';
+    const sub = item.sub      || '';
+    const typ = item.type     || 'unknown';
+    if(!tree[cat]) tree[cat] = { count:0, types:{}, subs:{} };
+    tree[cat].count++;
+    tree[cat].types[typ] = (tree[cat].types[typ] || 0) + 1;
+    if(sub) tree[cat].subs[sub] = (tree[cat].subs[sub] || 0) + 1;
+  }
+  // Derivar icono dominante por categoría
+  for(const cat of Object.keys(tree)){
+    const types  = tree[cat].types;
+    const domType= Object.keys(types).sort((a,b) => types[b]-types[a])[0] || 'unknown';
+    tree[cat].icon  = TYPE_ICONS[domType] || '📁';
+    tree[cat].color = catColorHex(cat);
+  }
+  return tree;
+}
+
+// ── RENDER SIDEBAR ────────────────────────────
+//   Construye el panel lateral completo.
+//   Cada categoría puede expandirse para mostrar subcategorías.
+//   Se llama una vez tras cargar DB (en renderFilters).
+function renderSidebar(){
+  const inner = document.getElementById('sidebarInner');
+  if(!inner) return;
+
+  if(!DB.length){
+    inner.innerHTML = '<div class="sb-empty">Sin contenido cargado.</div>';
+    return;
+  }
+
+  const tree = _buildCatTree();
+  const cats = Object.keys(tree).sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+
+  let html = '';
+
+  // ── Encabezado ────────────────────────────
+  html += `<div class="sb-header">Categorías</div>`;
+
+  // ── Botón "Todos" ─────────────────────────
+  const allActive = uiState.category === 'all';
+  html += `
+    <div class="sb-all${allActive ? ' sb-active' : ''}" onclick="selectCategory('all')" role="button" tabindex="0">
+      <span class="sb-all-ico">🗂</span>
+      <span class="sb-all-name">Todos</span>
+      <span class="sb-all-count">${DB.length}</span>
+    </div>`;
+
+  // ── Una fila por categoría ─────────────────
+  for(const cat of cats){
+    const { count, icon, color, subs } = tree[cat];
+    const subNames  = Object.keys(subs).sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    const hasSubs   = subNames.length > 0;
+    const isCatActive = uiState.category === cat;
+    const isOpen    = isCatActive; // expandir si está activa
+    const catId     = `sbcat-${CSS.escape(cat)}`;
+    const subsId    = `sbsubs-${CSS.escape(cat)}`;
+
+    html += `
+      <div class="sb-cat${isCatActive ? ' sb-active' : ''}${hasSubs ? ' has-subs' : ''}${isOpen ? ' sb-cat-open' : ''}"
+        id="${catId}"
+        onclick="sbCatClick('${esc(cat)}')"
+        role="button" tabindex="0"
+        aria-expanded="${isOpen}">
+        <div class="sb-cat-stripe" style="background:${color}"></div>
+        <span class="sb-cat-ico">${icon}</span>
+        <span class="sb-cat-name" title="${esc(cap(cat))}">${esc(cap(cat))}</span>
+        <span class="sb-cat-count">${count}</span>
+        ${hasSubs ? `<span class="sb-cat-arrow">▶</span>` : ''}
+      </div>`;
+
+    if(hasSubs){
+      html += `<div class="sb-subs${isOpen ? ' sb-subs-open' : ''}" id="${subsId}">`;
+      for(const sub of subNames){
+        const subCount  = subs[sub];
+        const isSubActive = isCatActive && uiState.sub === sub;
+        html += `
+          <div class="sb-sub${isSubActive ? ' sb-active' : ''}"
+            onclick="selectSubcategory('${esc(cat)}','${esc(sub)}')"
+            role="button" tabindex="0">
+            <span class="sb-sub-dot" style="background:${color}"></span>
+            <span class="sb-sub-name" title="${esc(cap(sub.replace(/[-_]/g,' ')))}">${esc(cap(sub.replace(/[-_]/g,' ')))}</span>
+            <span class="sb-sub-count">${subCount}</span>
+          </div>`;
+      }
+      html += `</div>`;
+    }
+  }
+
+  inner.innerHTML = html;
+
+  // Teclado: Enter en .sb-all y .sb-cat
+  inner.querySelectorAll('.sb-all,[role="button"]').forEach(el => {
+    el.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
+    });
+  });
+}
+
+// ── CLICK EN CATEGORÍA DEL SIDEBAR ───────────
+//   Si ya está activa: togglear expansión de subcategorías.
+//   Si no está activa: activar y expandir.
+function sbCatClick(cat){
+  const wasActive = uiState.category === cat;
+  const catEl  = document.getElementById(`sbcat-${CSS.escape(cat)}`);
+  const subsEl = document.getElementById(`sbsubs-${CSS.escape(cat)}`);
+
+  if(wasActive && subsEl){
+    // Togglear expansión sin cambiar el filtro
+    const isOpen = catEl?.classList.contains('sb-cat-open');
+    catEl?.classList.toggle('sb-cat-open', !isOpen);
+    subsEl.classList.toggle('sb-subs-open', !isOpen);
+    catEl?.setAttribute('aria-expanded', !isOpen);
+    return;
+  }
+  // Activar categoría (resetea sub)
+  selectCategory(cat);
+}
+
+// ── SELECCIONAR SUBCATEGORÍA ─────────────────
+function selectSubcategory(cat, sub){
+  uiState.category = cat;
+  uiState.sub      = sub;
+  uiState.page     = 1;
+  _updateView();
+}
+
+// ── SINCRONIZAR SELECCIÓN EN SIDEBAR ─────────
+//   Actualiza clases activas sin re-renderizar todo el sidebar.
+//   Llamado por _updateView() en cada interacción.
+function updateSelection(){
+  const inner = document.getElementById('sidebarInner');
+  if(!inner) return;
+
+  // Sincronizar "Todos"
+  const allEl = inner.querySelector('.sb-all');
+  if(allEl) allEl.classList.toggle('sb-active', uiState.category === 'all');
+
+  // Sincronizar categorías y subcategorías
+  inner.querySelectorAll('.sb-cat').forEach(catEl => {
+    const cat      = catEl.querySelector('.sb-cat-name')?.title || '';
+    const normCat  = cat.toLowerCase();
+    const isActive = uiState.category === normCat || uiState.category === cat ||
+                     // comparar contra claves originales (mayúsculas)
+                     [...document.querySelectorAll('.sb-cat-name')]
+                       .some(n => n.textContent.toLowerCase() === uiState.category.toLowerCase() &&
+                                  n.closest('.sb-cat') === catEl);
+    catEl.classList.toggle('sb-active', isActive);
+    if(isActive){
+      const subsId = catEl.id.replace('sbcat-','sbsubs-');
+      const subsEl = document.getElementById(subsId);
+      if(subsEl){
+        catEl.classList.add('sb-cat-open');
+        subsEl.classList.add('sb-subs-open');
+        catEl.setAttribute('aria-expanded', 'true');
+      }
+    }
+  });
+
+  // Sincronizar subcategorías activas
+  inner.querySelectorAll('.sb-sub').forEach(subEl => {
+    const subName = subEl.querySelector('.sb-sub-name')?.title?.toLowerCase() || '';
+    const isSubActive = uiState.sub !== '' &&
+      subName === uiState.sub.toLowerCase().replace(/[-_]/g,' ');
+    subEl.classList.toggle('sb-active', isSubActive);
+  });
+}
+
+// ── TOGGLE SIDEBAR (MÓVIL) ───────────────────
+function toggleSidebar(){
+  const sidebar = document.getElementById('libSidebar');
+  const btn     = document.getElementById('sidebarToggleBtn');
+  if(!sidebar) return;
+  const isOpen = sidebar.classList.toggle('sb-open');
+  if(btn) btn.setAttribute('aria-expanded', isOpen);
+}
+
+// ── WRAPPERS DE API PÚBLICA (spec Fase 5) ────
+//   Alias para mantener coherencia con los nombres
+//   especificados en el briefing sin duplicar código.
+
+// renderGrid() — delega en renderResults (que ya consume applyFilters)
+function renderGrid(){
+  const filtered = applyFilters();
+  renderResults(filtered);
+  renderPagination(filtered.length);
+  renderCounters(filtered.length);
+}
+
+// renderModal(item) — abre el ItemViewer con el item dado
+function renderModal(item){
+  if(item) openItem(item);
+}
+
+// renderEmpty() — renderiza estado vacío directamente
+function renderEmpty(){
+  const grid = document.getElementById('libraryGrid');
+  if(!grid) return;
+  grid.innerHTML = `
+    <div class="lib-empty">
+      <span class="ico">📭</span>
+      <div class="ttl">No hay elementos para mostrar.</div>
+    </div>`;
+  const countEl = document.getElementById('resultsNum');
+  if(countEl) countEl.textContent = '0';
+}
+
+// ═══════════════════════════════════════════════
+//   FASE 6 — OPTIMIZACIÓN Y PRODUCCIÓN
+//   Módulos nuevos — sin modificar API pública.
+//
+//   PerfMonitor      — métricas de rendimiento (consola)
+//   PersistenceManager — persistir/restaurar uiState
+//   IndexManager     — índices para búsqueda optimizada
+//   LazyRenderer     — renderizado progresivo (rIC/rAF)
+//   IntegrityChecker — validación de integridad del DB
+// ═══════════════════════════════════════════════
+
+// ── PERF MONITOR ─────────────────────────────
+//   Solo visible desde consola del navegador:
+//   PerfMonitor.report()
+const PerfMonitor = {
+  _t0:  0,
+  _data: {
+    loadTime:    0,   // ms
+    renderTime:  0,   // ms (último render)
+    itemCount:   0,
+    apiCalls:    0,
+    cacheHits:   0,
+    cacheMiss:   0,
+    categories:  0,
+    renderCount: 0,   // cuántas veces se ha renderizado el grid
+  },
+
+  recordLoad(ms, items, api, hits, miss){
+    this._data.loadTime   = +ms.toFixed(1);
+    this._data.itemCount  = items;
+    this._data.apiCalls   = api;
+    this._data.cacheHits  = hits;
+    this._data.cacheMiss  = miss;
+    this._data.categories = new Set(DB.map(i=>i.category).filter(Boolean)).size;
+  },
+
+  recordRender(ms){
+    this._data.renderTime = +ms.toFixed(1);
+    this._data.renderCount++;
+  },
+
+  report(){
+    if(!DEBUG){
+      // Silencioso en producción. Activa DEBUG=true para ver el informe completo.
+      // O llama manualmente PerfMonitor.report() desde la consola del navegador.
+      debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
+      return;
+    }
+    console.group('🍋 LemonPlus V1.0 — Performance Report');
+    console.table({ ...this._data });
+    console.log(
+      `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
+      'color:#facc15'
+    );
+    console.log(`%c🔍 IndexManager: ${IndexManager._ready ? '✓ ready' : '✕ not built'}`, 'color:#34d399');
+    console.groupEnd();
+  },
+};
+
+// ── PERSISTENCE MANAGER ──────────────────────
+//   Guarda y restaura el estado de navegación de la UI.
+//   Clave: lp10_uistate. No interfiere con otros keys.
+//   Solo persiste búsqueda/navegación, no datos cargados.
+const PersistenceManager = {
+  KEY: 'lp10_uistate',
+
+  // Llamado automáticamente por _updateView() tras cada cambio
+  save(){
+    try{
+      localStorage.setItem(this.KEY, JSON.stringify({
+        category: uiState.category,
+        sub:      uiState.sub,
+        type:     uiState.type,
+        sort:     uiState.sort,
+        search:   uiState.search,
+      }));
+    } catch(e){ /* cuota excedida — silencioso */ }
+  },
+
+  // Llamado por startLoad() una vez construida la DB.
+  // Solo restaura si los valores tienen sentido (categoría existe en DB).
+  restore(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+      if(!saved.category) return;
+
+      const validCats = new Set(DB.map(i=>i.category));
+      if(saved.category !== 'all' && !validCats.has(saved.category)){
+        // Categoría guardada ya no existe → resetear silenciosamente
+        this.clear(); return;
+      }
+
+      if(saved.category) uiState.category = saved.category;
+      if(saved.sub)      uiState.sub      = saved.sub;
+      if(saved.type && (saved.type === 'all' ||
+                        DB.some(i=>i.type===saved.type)))
+                         uiState.type      = saved.type;
+      if(saved.sort)     uiState.sort     = saved.sort;
+      if(saved.search)   uiState.search   = saved.search;
+
+      // Sincronizar controles de UI
+      const si = document.getElementById('searchInput');
+      if(si && saved.search) si.value = saved.search;
+      const ss = document.getElementById('sortSelect');
+      if(ss && saved.sort)   ss.value = saved.sort;
+    } catch{}
+  },
+
+  // Limpiar estado guardado (llamado por clearFilters si es necesario)
+  clear(){ try{ localStorage.removeItem(this.KEY); }catch{} },
+};
+
+// ── INDEX MANAGER ─────────────────────────────
+//   Construye índices en memoria desde DB para:
+//   • búsqueda de texto normalizada (sin acentos, por palabras)
+//   • lookup rápido de items por categoría y tipo
+//
+//   Se construye una sola vez tras cargar la DB.
+//   Se reconstruye si la DB cambia (recarga).
+const IndexManager = {
+  _searchIdx: new Map(),  // id → cadena normalizada de búsqueda
+  _catIdx:    new Map(),  // category → item[]
+  _typeIdx:   new Map(),  // type → item[]
+  _ready:     false,
+
+  build(db){
+    this._searchIdx.clear();
+    this._catIdx.clear();
+    this._typeIdx.clear();
+
+    for(const item of db){
+      // ── Cadena de búsqueda pre-normalizada ──
+      const parts = [
+        item.name, item.desc, item.category, item.sub,
+        ...(Array.isArray(item.tags) ? item.tags : []),
+        item.format, item.type,
+      ];
+      this._searchIdx.set(item.id, _normalizeText(parts.join(' ')));
+
+      // ── Índice por categoría ─────────────────
+      const cat = item.category || '';
+      if(!this._catIdx.has(cat)) this._catIdx.set(cat, []);
+      this._catIdx.get(cat).push(item);
+
+      // ── Índice por tipo ──────────────────────
+      const typ = item.type || 'unknown';
+      if(!this._typeIdx.has(typ)) this._typeIdx.set(typ, []);
+      this._typeIdx.get(typ).push(item);
+    }
+
+    this._ready = true;
+    log(`✓ IndexManager: ${db.length} items indexados.`, 'ok');
+    debugLog(`IndexManager.build: ${db.length} items, ${this._catIdx.size} cats, ${this._typeIdx.size} tipos`);
+  },
+
+  // Búsqueda de texto: normaliza la query, la divide en palabras,
+  // y exige que TODAS las palabras aparezcan en la cadena del item.
+  // Si el índice no está listo, cae en búsqueda inline.
+  searchIn(items, rawQ){
+    const norm  = _normalizeText(rawQ);
+    if(!norm) return items;
+    const words = norm.split(' ').filter(Boolean);
+    if(!words.length) return items;
+
+    return items.filter(item => {
+      // Preferir cadena pre-indexada (O(1)), sino normalizar inline
+      const str = this._ready
+        ? (this._searchIdx.get(item.id) || _normalizeText([
+            item.name, item.desc, item.category, item.sub,
+            ...(Array.isArray(item.tags) ? item.tags : [])
+          ].join(' ')))
+        : _normalizeText([
+            item.name, item.desc, item.category, item.sub,
+            ...(Array.isArray(item.tags) ? item.tags : [])
+          ].join(' '));
+      return words.every(w => str.includes(w));
+    });
+  },
+};
+
+// ── LAZY RENDERER ─────────────────────────────
+//   Renderiza items en lotes usando requestIdleCallback
+//   (con fallback a requestAnimationFrame).
+//   Garantiza que la UI nunca se congele.
+//   Lote máximo: 30 tarjetas.
+const LazyRenderer = {
+  BATCH: 30,
+  _handle: null,
+
+  render(items, grid, cardFn){
+    this.cancel();
+    if(!items.length) return;
+
+    const progress = document.getElementById('lazyProgress');
+    if(progress) progress.classList.remove('done');
+
+    let offset = 0;
+    const total = items.length;
+
+    const renderBatch = () => {
+      const batch = items.slice(offset, offset + this.BATCH);
+      if(!batch.length){
+        if(progress) progress.classList.add('done');
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for(const [idx, item] of batch.entries()){
+        frag.appendChild(cardFn(item, offset + idx));
+      }
+      grid.appendChild(frag);
+      offset += this.BATCH;
+
+      if(offset < total){
+        this._schedule(renderBatch);
+      } else {
+        if(progress) progress.classList.add('done');
+      }
+    };
+
+    // Primer lote sincrónico para respuesta inmediata
+    const firstBatch = items.slice(0, this.BATCH);
+    const frag0 = document.createDocumentFragment();
+    for(const [idx, item] of firstBatch.entries()){
+      frag0.appendChild(cardFn(item, idx));
+    }
+    grid.appendChild(frag0);
+    offset = this.BATCH;
+
+    if(offset < total){
+      this._schedule(renderBatch);
+    } else {
+      if(progress) progress.classList.add('done');
+    }
+  },
+
+  _schedule(fn){
+    if(typeof requestIdleCallback !== 'undefined'){
+      this._handle = requestIdleCallback(fn, { timeout: 500 });
+    } else {
+      this._handle = requestAnimationFrame(fn);
+    }
+  },
+
+  cancel(){
+    if(this._handle === null) return;
+    if(typeof cancelIdleCallback !== 'undefined') cancelIdleCallback(this._handle);
+    else cancelAnimationFrame(this._handle);
+    this._handle = null;
+    const p = document.getElementById('lazyProgress');
+    if(p) p.classList.add('done');
+  },
+};
+
+// ── INTEGRITY CHECKER ─────────────────────────
+//   Ejecutado una vez tras construir la DB.
+//   Nunca detiene la carga. Solo registra advertencias.
+//   Visible en log de consola y en la consola de LemonPlus.
+const IntegrityChecker = {
+  run(db){
+    if(!db.length) return;
+
+    const ids          = new Set();
+    let dups           = 0;
+    let noUrl          = 0;
+    let noCat          = 0;
+    let noName         = 0;
+    let invalidType    = 0;
+
+    const validTypes   = new Set(Object.keys(TYPE_ICONS));
+
+    for(const item of db){
+      // IDs duplicados
+      if(!item.id){ noName++; continue; }
+      if(ids.has(item.id)) dups++;
+      else ids.add(item.id);
+
+      // Campos básicos
+      if(!item.url)      noUrl++;
+      if(!item.category) noCat++;
+      if(!item.name)     noName++;
+      if(item.type && !validTypes.has(item.type)) invalidType++;
+    }
+
+    const issues = [];
+    if(dups        > 0) issues.push(`${dups} ID(s) duplicado(s)`);
+    if(noUrl       > 0) issues.push(`${noUrl} item(s) sin URL`);
+    if(noCat       > 0) issues.push(`${noCat} item(s) sin categoría`);
+    if(noName      > 0) issues.push(`${noName} item(s) sin nombre`);
+    if(invalidType > 0) issues.push(`${invalidType} tipo(s) desconocido(s)`);
+
+    if(issues.length){
+      const msg = `Integridad: ${issues.join(' · ')}`;
+      log(`⚠ ${msg}`, 'warn');
+      if(dups > 0 || noUrl > 5) ToastManager.warn(`DB: ${issues[0]}.`);
+    } else {
+      log(`✓ Integridad: ${db.length} items verificados. Sin problemas.`, 'ok');
+    }
+  },
+};
+
+// ══════════════════════════════════════════════
+//   LEMONPLUS V1.0 RELEASE — INICIALIZACIÓN
+//   Orden garantizado:
+//   1. Managers sin DOM (ToastManager, HistoryManager)
+//   2. Managers con DOM (ModalManager, ItemViewer)
+//   3. Listeners de UI una sola vez (renderSearch)
+//   4. Carga principal asíncrona (startLoad)
+//   Fase 6: PerfMonitor, IndexManager, IntegrityChecker,
+//           PersistenceManager — configurados en startLoad.
+// ══════════════════════════════════════════════
+ToastManager.init();
+ModalManager.init();
+ItemViewer.init();
+HistoryManager.init();
+renderFavCount();
+renderSearch();
+debugLog('LemonPlus V1.0 Release — Arrancando…');
+startLoad();
+debugLog('LemonPlus V1.0 Release — Módulos registrados:', {
+  LP, ToastManager, ModalManager, ItemViewer,
+  HistoryManager, PerfMonitor, PersistenceManager,
+  IndexManager, LazyRenderer, IntegrityChecker,
+});
+
+/*
+ * ╔═══════════════════════════════════════════════════════════════╗
+ * ║   LEMONPLUS V1.0 — PROYECTO LISTO PARA PRODUCCIÓN            ║
+ * ╠═══════════════════════════════════════════════════════════════╣
+ * ║  ✔  Multi-repositorio · repositories.json                     ║
+ * ║  ✔  Git Trees API — 1 llamada por repo                        ║
+ * ║  ✔  Caché local TTL 30 min + revalidación ETag               ║
+ * ║  ✔  Manifest.json opcional (carga 0 API calls)               ║
+ * ║  ✔  Compatible con LemonVault (modo árbol)                    ║
+ * ║  ✔  Biblioteca navegable con sidebar y subcategorías          ║
+ * ║  ✔  ItemViewer completo con focus trap y accesibilidad        ║
+ * ║  ✔  Favoritos, historial y recientes persistentes             ║
+ * ║  ✔  Búsqueda normalizada sin acentos por palabras             ║
+ * ║  ✔  Lazy rendering — no bloquea UI                           ║
+ * ║  ✔  Persistencia automática del estado de navegación          ║
+ * ║  ✔  IntegrityChecker + PerfMonitor (DEBUG=true para ver)     ║
+ * ║  ✔  GitHub Pages ready · Vanilla JS · Sin dependencias       ║
+ * ╠═══════════════════════════════════════════════════════════════╣
+ * ║  Para iniciar V2: clonar este archivo, actualizar LP.version  ║
+ * ║  y añadir nuevas fases sin romper la API pública existente.   ║
+ * ╚═══════════════════════════════════════════════════════════════╝
+ */
+</script>
+<!-- ── TOAST CONTAINER ─────────────────── -->
+<div id="toastContainer" role="region" aria-label="Notificaciones" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ══════════════════════════════════════
+     LEMONPLUS V1.0 RELEASE — ITEM VIEWER
+     Única instancia. Contenido dinámico.
+     Separado del ModalManager.
+     Entrada: openItem(item, triggerEl)
+════════════════════════════════════════ -->
+<div
+  id="lpItemViewer"
+  class="lp-viewer iv-hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="ivTitle"
+>
+  <!-- Backdrop: clic para cerrar -->
+  <div class="iv-backdrop" id="ivBackdrop"></div>
+
+  <!-- Caja principal -->
+  <div class="iv-box" id="ivBox">
+    <button
+      class="iv-close"
+      id="ivClose"
+      aria-label="Cerrar visor"
+    >✕</button>
+    <!-- Contenido generado por ItemViewer.renderItemViewer() -->
+    <div class="iv-scroll" id="ivScroll" tabindex="-1"></div>
+  </div>
+</div>
+
+<!-- ── MODAL (única instancia, contenido dinámico) ── -->
+<div
+  id="lpModal"
+  class="lp-modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="mdTitle"
+>
+  <!-- Backdrop: click para cerrar -->
+  <div class="modal-bd" id="mdBackdrop"></div>
+
+  <!-- Caja del modal -->
+  <div class="modal-box" id="mdBox">
+    <button
+      class="md-close"
+      id="mdClose"
+      aria-label="Cerrar modal"
+      onclick="ModalManager.close()"
+    >✕</button>
+
+    <!-- Scroll container (contenido generado por ModalManager._populate) -->
+    <div class="modal-scroll" id="mdScroll" tabindex="-1"></div>
+  </div>
+</div>
+
+</body>
+</html>
