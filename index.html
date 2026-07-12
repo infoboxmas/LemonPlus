@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.0 Release</title>
+<title>LemonPlus V1.1 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
-   LEMONPLUS V1.0 RELEASE — CSS
+   LEMONPLUS V1.1 RELEASE — CSS
 ═══════════════════════════════════════════ */
 :root {
   --bg:#080b10; --surface:#0e1219; --card:#131923;
@@ -1223,7 +1223,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.0</span>
+      <span class="logo-ver">V1.1</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1239,7 +1239,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.0 Release</span>
+      <span class="tag" id="tagPhase">V1.1 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1365,7 +1365,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.0 — RELEASE                          ║
+ * ║            LEMONPLUS V1.1 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1387,7 +1387,14 @@ html{ scroll-behavior:smooth; }
  * ║  Fase 6   LazyRenderer (rIC/rAF) · IndexManager · PerfMonitor ║
  * ║           PersistenceManager · IntegrityChecker               ║
  * ║           Búsqueda normalizada (sin acentos, por palabras)    ║
- * ║  Fase 7   Pulido · Debug mode · Dead code cleanup · Release   ║
+ * ║  Fase 7   Pulido · Debug mode · Dead code cleanup             ║
+ * ║           CSS.escape polyfill · Changelog · Release V1.0      ║
+ * ║  V1.1     CORRECCIÓN CRÍTICA: TypeError addEventListener null  ║
+ * ║           · DOMContentLoaded como barrera de arranque         ║
+ * ║           · Guards null en ModalManager, ItemViewer, Toast    ║
+ * ║           · _ensureEl() en ToastManager.show()               ║
+ * ║           · Orden de init reorganizado                        ║
+ * ║           · Mayor compatibilidad con GitHub Pages             ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1396,12 +1403,13 @@ html{ scroll-behavior:smooth; }
  * ║  • Caché localStorage TTL 30 min + ETag revalidation          ║
  * ║  • DB global → pipeline applyFilters() → LazyRenderer         ║
  * ║  • Sin frameworks · Sin dependencias · GitHub Pages ready     ║
+ * ║  • Init protegido por DOMContentLoaded (V1.1)                 ║
  * ╚═══════════════════════════════════════════════════════════════╝
  */
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.0-release',
+  version:          '1.1-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -2882,7 +2890,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.0 — Carga iniciada','sys');
+  log('LemonPlus V1.1 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3047,7 +3055,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.0 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.1 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -3124,12 +3132,24 @@ const ToastManager = {
   _el: null,
   _ICONS: { success:'✓', error:'✕', warn:'⚠', info:'ℹ' },
 
+  // ── init ────────────────────────────────────
+  //   Localiza el contenedor de toasts en el DOM.
+  //   Ejecutado tras DOMContentLoaded (V1.1).
   init(){
     this._el = document.getElementById('toastContainer');
+    if(!this._el) debugLog('ToastManager.init: #toastContainer no encontrado en el DOM.');
+  },
+
+  // ── _ensureEl ─────────────────────────────
+  //   Reintenta obtener el contenedor si init() fue llamado antes del DOM.
+  //   Defensa adicional — con DOMContentLoaded esto no debería ser necesario.
+  _ensureEl(){
+    if(!this._el) this._el = document.getElementById('toastContainer');
+    return !!this._el;
   },
 
   show(msg, type = 'info', duration = 3200){
-    if(!this._el) return;
+    if(!this._ensureEl()) return; // sin contenedor → silencioso
     const toast = document.createElement('div');
     toast.className = `lp-toast ${type}`;
     toast.setAttribute('role','alert');
@@ -3186,9 +3206,14 @@ const ModalManager = {
   _kh:      null,  // keydown handler (se remueve al cerrar)
   _open:    false,
 
+  // ── init ────────────────────────────────────
+  //   Vincula el clic en el backdrop para cerrar.
+  //   Ejecutado únicamente tras DOMContentLoaded (V1.1).
+  //   Guard null: si el elemento no existe, no lanza error.
   init(){
-    document.getElementById('mdBackdrop')
-      .addEventListener('click', () => this.close());
+    const bd = document.getElementById('mdBackdrop');
+    if(bd) bd.addEventListener('click', () => this.close());
+    else   debugLog('ModalManager.init: #mdBackdrop no encontrado en el DOM.');
   },
 
   // ── Apertura ──────────────────────────────
@@ -3632,11 +3657,18 @@ const ItemViewer = {
   // ── init ────────────────────────────────────
   //   Vincula backdrop y botón X.
   //   Se llama una vez en el arranque.
+  // ── init ────────────────────────────────────
+  //   Vincula backdrop y botón X.
+  //   Ejecutado únicamente tras DOMContentLoaded (V1.1).
+  //   Guards null: evita TypeError si el DOM aún no existe.
   init(){
-    document.getElementById('ivBackdrop')
-      .addEventListener('click', () => this.close());
-    document.getElementById('ivClose')
-      .addEventListener('click', () => this.close());
+    const backdrop = document.getElementById('ivBackdrop');
+    if(backdrop) backdrop.addEventListener('click', () => this.close());
+    else         debugLog('ItemViewer.init: #ivBackdrop no encontrado en el DOM.');
+
+    const closeBtn = document.getElementById('ivClose');
+    if(closeBtn) closeBtn.addEventListener('click', () => this.close());
+    else         debugLog('ItemViewer.init: #ivClose no encontrado en el DOM.');
   },
 
   // ── open ────────────────────────────────────
@@ -4279,7 +4311,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.0 — Performance Report');
+    console.group('🍋 LemonPlus V1.1 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -4533,32 +4565,71 @@ const IntegrityChecker = {
 };
 
 // ══════════════════════════════════════════════
-//   LEMONPLUS V1.0 RELEASE — INICIALIZACIÓN
-//   Orden garantizado:
-//   1. Managers sin DOM (ToastManager, HistoryManager)
-//   2. Managers con DOM (ModalManager, ItemViewer)
+//   LEMONPLUS V1.1 RELEASE — INICIALIZACIÓN
+//
+//   CORRECCIÓN V1.1: Todo el código de arranque
+//   se ejecuta dentro de DOMContentLoaded para
+//   garantizar que todos los elementos HTML estén
+//   disponibles antes de llamar a addEventListener
+//   o getElementById.
+//
+//   PROBLEMA CORREGIDO:
+//   TypeError: Cannot read properties of null
+//   (reading 'addEventListener') — ocurría porque
+//   el <script> se ejecutaba antes de que el HTML
+//   de #lpModal, #lpItemViewer y #toastContainer
+//   (declarados DESPUÉS del bloque <script>) existiera
+//   en el DOM.
+//
+//   SOLUCIÓN APLICADA:
+//   1. DOMContentLoaded como barrera de arranque.
+//   2. Guards null en ModalManager.init(),
+//      ItemViewer.init() y ToastManager.init().
+//   3. _ensureEl() en ToastManager.show() como
+//      defensa de último recurso.
+//
+//   ORDEN GARANTIZADO DENTRO DE DOMContentLoaded:
+//   1. Managers sin DOM (HistoryManager)
+//   2. Managers con DOM (Toast, Modal, Viewer)
 //   3. Listeners de UI una sola vez (renderSearch)
-//   4. Carga principal asíncrona (startLoad)
-//   Fase 6: PerfMonitor, IndexManager, IntegrityChecker,
-//           PersistenceManager — configurados en startLoad.
+//   4. Estado previo restaurado (renderFavCount)
+//   5. Carga principal asíncrona (startLoad)
 // ══════════════════════════════════════════════
-ToastManager.init();
-ModalManager.init();
-ItemViewer.init();
-HistoryManager.init();
-renderFavCount();
-renderSearch();
-debugLog('LemonPlus V1.0 Release — Arrancando…');
-startLoad();
-debugLog('LemonPlus V1.0 Release — Módulos registrados:', {
-  LP, ToastManager, ModalManager, ItemViewer,
-  HistoryManager, PerfMonitor, PersistenceManager,
-  IndexManager, LazyRenderer, IntegrityChecker,
-});
+
+document.addEventListener('DOMContentLoaded', function _lpBoot(){
+
+  // ── 1. Managers que no requieren DOM ─────────
+  HistoryManager.init();   // solo lee localStorage
+
+  // ── 2. Managers que requieren DOM ────────────
+  //   En V1.1 sus .init() también tienen guards null,
+  //   pero gracias a DOMContentLoaded todos los
+  //   elementos ya existen en este punto.
+  ToastManager.init();     // localiza #toastContainer
+  ModalManager.init();     // vincula #mdBackdrop
+  ItemViewer.init();       // vincula #ivBackdrop + #ivClose
+
+  // ── 3. Listeners de UI (una sola vez) ────────
+  renderSearch();          // bind #searchInput + #sortSelect
+
+  // ── 4. Estado UI persistente ──────────────────
+  renderFavCount();        // restaurar badge ☆/★ desde localStorage
+
+  // ── 5. Carga principal ───────────────────────
+  debugLog('LemonPlus V1.1 Release — DOM listo. Arrancando…');
+  startLoad();
+
+  debugLog('LemonPlus V1.1 Release — Módulos disponibles:', {
+    LP, ToastManager, ModalManager, ItemViewer,
+    HistoryManager, PerfMonitor, PersistenceManager,
+    IndexManager, LazyRenderer, IntegrityChecker,
+  });
+
+}); // fin DOMContentLoaded
 
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║   LEMONPLUS V1.0 — PROYECTO LISTO PARA PRODUCCIÓN            ║
+ * ║   LEMONPLUS V1.1 — PROYECTO LISTO PARA PRODUCCIÓN            ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ✔  Multi-repositorio · repositories.json                     ║
  * ║  ✔  Git Trees API — 1 llamada por repo                        ║
@@ -4569,10 +4640,12 @@ debugLog('LemonPlus V1.0 Release — Módulos registrados:', {
  * ║  ✔  ItemViewer completo con focus trap y accesibilidad        ║
  * ║  ✔  Favoritos, historial y recientes persistentes             ║
  * ║  ✔  Búsqueda normalizada sin acentos por palabras             ║
- * ║  ✔  Lazy rendering — no bloquea UI                           ║
+ * ║  ✔  Lazy rendering (rIC/rAF) — no bloquea UI                 ║
  * ║  ✔  Persistencia automática del estado de navegación          ║
- * ║  ✔  IntegrityChecker + PerfMonitor (DEBUG=true para ver)     ║
+ * ║  ✔  IntegrityChecker + PerfMonitor (DEBUG=true)              ║
  * ║  ✔  GitHub Pages ready · Vanilla JS · Sin dependencias       ║
+ * ║  ✔  [V1.1] DOMContentLoaded — init 100 % seguro             ║
+ * ║  ✔  [V1.1] Guards null en ModalManager, ItemViewer, Toast    ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  Para iniciar V2: clonar este archivo, actualizar LP.version  ║
  * ║  y añadir nuevas fases sin romper la API pública existente.   ║
@@ -4583,10 +4656,11 @@ debugLog('LemonPlus V1.0 Release — Módulos registrados:', {
 <div id="toastContainer" role="region" aria-label="Notificaciones" aria-live="polite" aria-atomic="false"></div>
 
 <!-- ══════════════════════════════════════
-     LEMONPLUS V1.0 RELEASE — ITEM VIEWER
+     LEMONPLUS V1.1 RELEASE — ITEM VIEWER
      Única instancia. Contenido dinámico.
      Separado del ModalManager.
      Entrada: openItem(item, triggerEl)
+     V1.1: init() protegido por DOMContentLoaded
 ════════════════════════════════════════ -->
 <div
   id="lpItemViewer"
