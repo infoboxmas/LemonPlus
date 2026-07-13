@@ -4,7 +4,7 @@
     {
       "id": "biblioteca",
       "nombre": "Biblioteca",
-      "usuario": "infoboxmas",
+      "owner": "infoboxmas",
       "repo": "LemonPlus-Biblioteca",
       "branch": "main",
       "activo": true
@@ -12,7 +12,7 @@
     {
       "id": "multimedia",
       "nombre": "Multimedia",
-      "usuario": "infoboxmas",
+      "owner": "infoboxmas",
       "repo": "LemonPlus-Multimedia",
       "branch": "main",
       "activo": true
@@ -20,7 +20,7 @@
     {
       "id": "minecraft",
       "nombre": "Minecraft",
-      "usuario": "infoboxmas",
+      "owner": "infoboxmas",
       "repo": "LemonPlus-Minecraft",
       "branch": "main",
       "activo": true
