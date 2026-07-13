@@ -1,26 +1,29 @@
-[
-  {
-    "id": "biblioteca",
-    "nombre": "Biblioteca",
-    "usuario": "infoboxmas",
-    "repo": "LemonPlus-Biblioteca",
-    "branch": "main",
-    "activo": true
-  },
-  {
-    "id": "multimedia",
-    "nombre": "Multimedia",
-    "usuario": "infoboxmas",
-    "repo": "LemonPlus-Multimedia",
-    "branch": "main",
-    "activo": true
-  },
-  {
-    "id": "minecraft",
-    "nombre": "Minecraft",
-    "usuario": "infoboxmas",
-    "repo": "LemonPlus-Minecraft",
-    "branch": "main",
-    "activo": true
-  }
-]
+{
+  "version": 1,
+  "repositories": [
+    {
+      "id": "biblioteca",
+      "nombre": "Biblioteca",
+      "usuario": "infoboxmas",
+      "repo": "LemonPlus-Biblioteca",
+      "branch": "main",
+      "activo": true
+    },
+    {
+      "id": "multimedia",
+      "nombre": "Multimedia",
+      "usuario": "infoboxmas",
+      "repo": "LemonPlus-Multimedia",
+      "branch": "main",
+      "activo": true
+    },
+    {
+      "id": "minecraft",
+      "nombre": "Minecraft",
+      "usuario": "infoboxmas",
+      "repo": "LemonPlus-Minecraft",
+      "branch": "main",
+      "activo": true
+    }
+  ]
+}
