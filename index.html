@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.1 Release</title>
+<title>LemonPlus V1.5 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -1223,7 +1223,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.1</span>
+      <span class="logo-ver">V1.5</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1239,7 +1239,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.1 Release</span>
+      <span class="tag" id="tagPhase">V1.5 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1365,7 +1365,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.1 — RELEASE                          ║
+ * ║            LEMONPLUS V1.5 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1395,6 +1395,20 @@ html{ scroll-behavior:smooth; }
  * ║           · _ensureEl() en ToastManager.show()               ║
  * ║           · Orden de init reorganizado                        ║
  * ║           · Mayor compatibilidad con GitHub Pages             ║
+ * ║  V1.5     · links.json: soporte completo de bibliotecas       ║
+ * ║             compuestas únicamente por enlaces (sin carpetas)  ║
+ * ║           · Alias de campos: titulo/nombre, etiquetas/tags,   ║
+ * ║             plataforma (override manual de detectPlatform)    ║
+ * ║           · Nueva plataforma detectada: Archive.org           ║
+ * ║           · metadata.json: prioridad total sobre nombre de    ║
+ * ║             archivo + soporte de formato array además de mapa ║
+ * ║           · resolveThumb(): normaliza rutas de miniaturas,    ║
+ * ║             corrige slashes y construye URL RAW de GitHub     ║
+ * ║             (jpg/jpeg/png/webp) con fallback a icono default  ║
+ * ║           · Deduplicación de items por id (IndexManager)      ║
+ * ║           · Consola ampliada: archivos/links/metadata/        ║
+ * ║             miniaturas/tiempo por repositorio                 ║
+ * ║           · 100% compatible con LemonPlus V1.1 / LemonVault   ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1409,7 +1423,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.1-release',
+  version:          '1.5-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1426,6 +1440,49 @@ const LP = {
 const ghApiTree  = (o,r,b) => `https://api.github.com/repos/${o}/${r}/git/trees/${b}?recursive=1`;
 const ghRawBase  = (o,r,b) => `https://raw.githubusercontent.com/${o}/${r}/${b}`;
 const ghRawFile  = (o,r,b,p) => `${ghRawBase(o,r,b)}/${p}`;
+
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 3: SISTEMA DE MINIATURAS
+// ══════════════════════════════════════════════
+//   resolveThumb() centraliza la construcción de URLs de miniatura
+//   para buildGHItem / buildLinkItem / buildItemsFromManifest.
+//
+//   Corrige el bug de V1.1 donde rutas como "/_system/img/x.jpg" o
+//   "./_system/img/x.jpg" generaban URLs RAW mal formadas (slashes
+//   duplicados o faltantes), provocando que miniaturas existentes
+//   no se mostraran.
+//
+//   Reglas:
+//   - Vacío/nulo            → '' (sin miniatura → placeholder de icono)
+//   - Ya es URL absoluta     → se usa tal cual (http/https)
+//   - Ruta relativa al repo  → se limpia (sin "./" ni "/" inicial,
+//                              sin espacios) y se concatena a rawBase
+//   - Extensión no soportada → se construye igual la URL (permisivo);
+//                              si falla al cargar, el onerror de la
+//                              tarjeta revela el icono por defecto
+//                              (thumb-ph), que actúa como miniatura
+//                              por defecto sin alterar el diseño.
+const THUMB_VALID_EXT = new Set(['jpg','jpeg','png','webp']);
+
+function resolveThumb(raw, ctx){
+  if(!raw) return '';
+  let path = String(raw).trim();
+  if(!path) return '';
+
+  // Ya es una URL absoluta (http/https) → se usa directamente
+  if(/^https?:\/\//i.test(path)) return path;
+
+  // Normalizar ruta relativa: quitar "./" y "/" iniciales repetidos
+  path = path.replace(/^(\.\/|\/)+/, '');
+  if(!path) return '';
+
+  const ext = (path.split('.').pop() || '').toLowerCase();
+  if(ext && !THUMB_VALID_EXT.has(ext)){
+    debugLog(`resolveThumb: extensión "${ext}" no listada (jpg/jpeg/png/webp) — se intenta cargar igualmente.`, path);
+  }
+
+  return `${ctx.rawBase}/${path}`;
+}
 
 // ══════════════════════════════════════════════
 //   FASE 7 — DEBUG MODE
@@ -1478,7 +1535,7 @@ const TYPE_COLORS = {
 const PLAT_COLORS = {
   github:'#34d399',  mega:'#f87171',    drive:'#60a5fa',
   mediafire:'#fb923c',dropbox:'#93c5fd', onedrive:'#38bdf8',
-  terabox:'#a78bfa', ext:'#5a6a85',
+  terabox:'#a78bfa', archive:'#4ade80', ext:'#5a6a85',
 };
 
 function detectType(name='', url=''){
@@ -1496,14 +1553,43 @@ const PLAT_RULES = [
   { test: u => /mediafire\.com/.test(u),                            key:'mediafire'},
   { test: u => /dropbox\.com/.test(u),                              key:'dropbox'  },
   { test: u => /onedrive\.live\.com|1drv\.ms/.test(u),              key:'onedrive' },
+  { test: u => /archive\.org/.test(u),                              key:'archive'  }, // [V1.5]
 ];
 const PLAT_CFG = {
   github:'GitHub', mega:'MEGA', terabox:'Terabox', drive:'Drive',
-  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive', ext:'Externo',
+  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive',
+  archive:'Archive.org', ext:'Externo', // [V1.5] Archive.org
 };
 function detectPlatform(url=''){
   for(const r of PLAT_RULES) if(r.test(url)) return r.key;
   return 'ext';
+}
+
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 1: OVERRIDE MANUAL DE PLATAFORMA
+// ══════════════════════════════════════════════
+//   Permite que un elemento de links.json/manifest.json declare
+//   explícitamente su campo "plataforma" (ej. "Mega", "Google Drive",
+//   "Terabox", "MediaFire", "OneDrive", "Dropbox", "Archive.org",
+//   "GitHub") en lugar de depender únicamente de detectPlatform(url).
+//   Si el valor no coincide con ninguna plataforma conocida, se cae
+//   de forma silenciosa a la detección automática por URL.
+const PLAT_ALIASES = {
+  mega:'mega',
+  drive:'drive', googledrive:'drive', 'google drive':'drive', gdrive:'drive',
+  terabox:'terabox',
+  mediafire:'mediafire',
+  onedrive:'onedrive', 'one drive':'onedrive',
+  dropbox:'dropbox',
+  archive:'archive', archiveorg:'archive', 'archive.org':'archive',
+  github:'github',
+};
+function resolvePlatform(manual, url){
+  if(manual){
+    const key = PLAT_ALIASES[String(manual).trim().toLowerCase()];
+    if(key) return key;
+  }
+  return detectPlatform(url || '');
 }
 
 // ── SISTEMA DE COLOR DETERMINISTA ────────────
@@ -1530,6 +1616,27 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>
 function cap(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):''; }
 function repoId(o,r){ return `${o}_${r}`.toLowerCase().replace(/[^a-z0-9_]/g,'_'); }
 function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 4: DEDUPLICACIÓN DE ITEMS
+// ══════════════════════════════════════════════
+//   Puede ocurrir que un mismo enlace aparezca declarado tanto en el
+//   links.json de una categoría como en el links.json raíz (con la
+//   misma categoría), generando el mismo id. dedupeItems() conserva
+//   solo la primera aparición, sin alterar el orden ni el resto del
+//   pipeline (compatible con manifest y árbol).
+function dedupeItems(items){
+  const seen = new Set();
+  const out  = [];
+  let dups   = 0;
+  for(const it of items){
+    if(seen.has(it.id)){ dups++; continue; }
+    seen.add(it.id);
+    out.push(it);
+  }
+  out._dupCount = dups; // metadato no enumerable de conveniencia
+  return out;
+}
 
 // ── LOG ──────────────────────────────────────
 function log(msg, level=''){
@@ -1858,8 +1965,10 @@ function validateManifest(data){
   let linkIssues = 0;
   if(hasLinks){
     data.links.forEach(link => {
-      if(typeof link.nombre !== 'string' || !link.nombre.trim() ||
-         typeof link.url !== 'string'    || !link.url.trim())
+      // [V1.5] acepta "titulo" como alias de "nombre"
+      const hasName = (typeof link.titulo === 'string' && link.titulo.trim()) ||
+                       (typeof link.nombre === 'string' && link.nombre.trim());
+      if(!hasName || typeof link.url !== 'string' || !link.url.trim())
         linkIssues++;
     });
   }
@@ -1894,9 +2003,7 @@ function buildItemsFromManifest(data, ctx){
       const tinfo   = detectType(fname, rawUrl);
       const plat    = detectPlatform(rawUrl);
       const autoName = fname.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
-      const thumb   = entry.thumbnail
-        ? (entry.thumbnail.startsWith('http') ? entry.thumbnail : `${ctx.rawBase}/${entry.thumbnail}`)
-        : '';
+      const thumb   = resolveThumb(entry.thumbnail, ctx);
 
       items.push({
         id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${fname}`,
@@ -1914,6 +2021,7 @@ function buildItemsFromManifest(data, ctx){
         size:     entry.size         || 0,
         tags:     Array.isArray(entry.etiquetas) ? entry.etiquetas : [],
         fecha:    entry.fecha        || null,
+        _hasMeta: true, // [V1.5] cada entrada del manifest ya aporta su metadata
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:entry.path, loadedVia, fetchedAt },
       });
@@ -1922,20 +2030,19 @@ function buildItemsFromManifest(data, ctx){
 
   if(Array.isArray(data.links)){
     for(const link of data.links){
-      if(!link.nombre?.trim() || !link.url?.trim()) continue;
+      const linkName = pickLinkName(link);
+      if(!linkName.trim() || !link.url?.trim()) continue;
       const cat   = (link.categoria || link.category || 'enlaces').trim();
       const sub   = (link.subcategoria || link.sub || '').trim();
-      const plat  = detectPlatform(link.url);
-      const tinfo = detectType(link.nombre, link.url);
+      const plat  = resolvePlatform(link.plataforma, link.url);
+      const tinfo = detectType(linkName, link.url);
       const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
-      const thumb = link.thumbnail
-        ? (link.thumbnail.startsWith('http') ? link.thumbnail : `${ctx.rawBase}/${link.thumbnail}`)
-        : '';
+      const thumb = resolveThumb(link.thumbnail, ctx);
 
       items.push({
         id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
         source:   'link',
-        name:     link.nombre,
+        name:     linkName,
         category: cat,
         sub,
         desc:     link.descripcion   || '',
@@ -1946,7 +2053,7 @@ function buildItemsFromManifest(data, ctx){
         type:     ftype,
         ext:      tinfo.raw,
         size:     0,
-        tags:     Array.isArray(link.tags) ? link.tags : [],
+        tags:     pickLinkTags(link),
         fecha:    link.fecha         || null,
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:'manifest.json', loadedVia, fetchedAt },
@@ -2031,6 +2138,42 @@ async function fetchRawJson(owner, repo, branch, path){
   } catch{ return null; }
 }
 
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 2: PRIORIDAD TOTAL A metadata.json
+// ══════════════════════════════════════════════
+//   metadata.json puede llegar en dos formatos:
+//
+//   1. MAPA (formato original, compatible con LemonVault):
+//      { "civilwar1.jpg": { "titulo":"...", "descripcion":"..." } }
+//
+//   2. ARRAY (formato alternativo, soportado desde V1.5):
+//      [ { "archivo":"civilwar1.jpg", "titulo":"...", ... }, ... ]
+//      (también acepta "file" o "nombre_archivo" como clave del archivo)
+//
+//   normalizeMetaMap() siempre devuelve el formato 1 (mapa por nombre
+//   de archivo), que es lo que buildGHItem() espera vía meta[f.name].
+//   Si metadata.json no existe o no es válido, se devuelve {} y el
+//   sistema sigue funcionando exactamente igual que en V1.1 (prioridad
+//   2: nombre del archivo, vía autoName en buildGHItem).
+function normalizeMetaMap(raw){
+  if(!raw) return {};
+
+  if(Array.isArray(raw)){
+    const map = {};
+    for(const entry of raw){
+      if(!entry || typeof entry !== 'object') continue;
+      const fname = entry.archivo || entry.file || entry.nombre_archivo || entry.filename;
+      if(!fname) continue;
+      map[fname] = entry;
+    }
+    return map;
+  }
+
+  if(typeof raw === 'object') return raw;
+
+  return {};
+}
+
 async function loadFromTree(repo, tree){
   const ctx     = { owner:repo.owner, repo:repo.repo, branch:repo.branch,
                     rawBase: ghRawBase(repo.owner, repo.repo, repo.branch) };
@@ -2052,7 +2195,10 @@ async function loadFromTree(repo, tree){
   ]);
 
   // Indexar por path para acceso rápido
-  const metaByPath  = Object.fromEntries(metaResults);
+  // [V1.5] normalizeMetaMap acepta metadata.json en formato mapa o array
+  const metaByPath  = Object.fromEntries(
+    metaResults.map(([p, data]) => [p, normalizeMetaMap(data)])
+  );
   const linksByPath = Object.fromEntries(linksResults);
 
   // 2. Construir items por categoría
@@ -2069,7 +2215,7 @@ async function loadFromTree(repo, tree){
     // Links de la categoría
     if(Array.isArray(catLinks)){
       for(const l of catLinks){
-        if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+        if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
 
@@ -2085,7 +2231,7 @@ async function loadFromTree(repo, tree){
       }
       if(Array.isArray(subLinks)){
         for(const l of subLinks){
-          if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
+          if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
         }
       }
     }
@@ -2095,13 +2241,30 @@ async function loadFromTree(repo, tree){
   const rootLinks = linksByPath['links.json'];
   if(Array.isArray(rootLinks)){
     for(const l of rootLinks){
-      if(l.nombre && l.url && l.categoria){
+      if(pickLinkName(l) && l.url && l.categoria){
         items.push(buildLinkItem(l, l.categoria, l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
   }
 
   return items;
+}
+
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 1: ALIAS DE CAMPOS EN links.json
+// ══════════════════════════════════════════════
+//   El objetivo original (LemonVault) usaba "nombre" y "tags".
+//   La especificación de LemonPlus V1.5 pide soportar también
+//   "titulo" y "etiquetas". Ambos son válidos; "titulo" tiene
+//   prioridad si el elemento define los dos por error.
+function pickLinkName(link){
+  return (link.titulo && String(link.titulo).trim()) ||
+         (link.nombre && String(link.nombre).trim()) || '';
+}
+function pickLinkTags(link){
+  if(Array.isArray(link.etiquetas)) return link.etiquetas;
+  if(Array.isArray(link.tags))      return link.tags;
+  return [];
 }
 
 // ── ITEM BUILDERS ────────────────────────────
@@ -2114,9 +2277,7 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
   const tinfo    = detectType(f.name, rawUrl);
   const plat     = detectPlatform(rawUrl);
   const autoName = f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
-  const thumb    = info.thumbnail
-    ? (info.thumbnail.startsWith('http') ? info.thumbnail : `${ctx.rawBase}/${info.thumbnail}`)
-    : '';
+  const thumb    = resolveThumb(info.thumbnail, ctx);
   return {
     id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${f.name}`,
     source:   'github',
@@ -2133,22 +2294,22 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
     size:     f.size            || 0,
     tags:     Array.isArray(info.etiquetas) ? info.etiquetas : [],
     fecha:    info.fecha        || null,
+    _hasMeta: Object.keys(info).length > 0, // [V1.5] usado por computeRepoStats()
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:f.path, loadedVia, fetchedAt },
   };
 }
 
 function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
-  const plat  = detectPlatform(link.url||'');
-  const tinfo = detectType(link.nombre||'', link.url||'');
+  const name  = pickLinkName(link);
+  const plat  = resolvePlatform(link.plataforma, link.url||'');
+  const tinfo = detectType(name||'', link.url||'');
   const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
-  const thumb = link.thumbnail
-    ? (link.thumbnail.startsWith('http') ? link.thumbnail : `${ctx.rawBase}/${link.thumbnail}`)
-    : '';
+  const thumb = resolveThumb(link.thumbnail, ctx);
   return {
     id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
     source:   'link',
-    name:     link.nombre,
+    name,
     category: cat,
     sub,
     desc:     link.descripcion  || '',
@@ -2159,7 +2320,7 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
     type:     ftype,
     ext:      tinfo.raw,
     size:     0,
-    tags:     Array.isArray(link.tags) ? link.tags : [],
+    tags:     pickLinkTags(link),
     fecha:    link.fecha        || null,
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:'links.json', loadedVia, fetchedAt },
@@ -2183,17 +2344,53 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
 
 let apiCallCount = 0; // contador global de llamadas a api.github.com
 
+// ══════════════════════════════════════════════
+//   V1.5 — MEJORA 5: CONSOLA AMPLIADA
+// ══════════════════════════════════════════════
+//   computeRepoStats() + logRepoSummary() generan, por repositorio,
+//   un bloque de resumen con: archivos, links, metadata, miniaturas,
+//   tiempo de carga y estado — sin tocar el diseño ni las clases CSS
+//   existentes de .log-console / .log-line.
+function computeRepoStats(items){
+  return {
+    archivos:   items.filter(i => i.source === 'github').length,
+    links:      items.filter(i => i.source === 'link').length,
+    metadata:   items.filter(i => i._hasMeta === true).length,
+    miniaturas: items.filter(i => !!i.thumb).length,
+  };
+}
+
+function logRepoSummary(repo, items, elapsedMs, estadoOverride){
+  const stats    = computeRepoStats(items);
+  const dupCount = items._dupCount || 0;
+  const estado   = estadoOverride ||
+    (dupCount > 0 ? `Correcto (${dupCount} duplicado(s) omitido(s))` : 'Correcto');
+
+  log(`  📊 ${repo.owner}/${repo.repo} — Resumen`,'sys');
+  log(`     Archivos: ${stats.archivos}`,'dim');
+  log(`     Links: ${stats.links}`,'dim');
+  log(`     Metadata: ${stats.metadata}`,'dim');
+  log(`     Miniaturas: ${stats.miniaturas}`,'dim');
+  log(`     Tiempo: ${(elapsedMs/1000).toFixed(2)} s`,'dim');
+  log(`     Estado: ${estado}`, dupCount > 0 ? 'warn' : 'ok');
+
+  return stats;
+}
+
 async function loadRepo(repo){
+  const _t0   = performance.now(); // [V1.5] tiempo de carga por repo
   const cache = getRepoCache(repo.owner, repo.repo);
 
   // ── CASO 1: caché válida ──────────────────
   if(isCacheValid(cache)){
     log(`  💾 ${repo.owner}/${repo.repo}: caché válida (${Math.round((Date.now()-cache.ts)/60000)} min). Sin API call.`,'info');
+    const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Correcto (caché)');
     return {
       items:  cache.items,
       source: 'cache',
       etag:   cache.etag,
       fromCache: true,
+      stats,
     };
   }
 
@@ -2213,7 +2410,8 @@ async function loadRepo(repo){
     // Fallo de red: usar caché expirada si existe (mejor que nada)
     if(cache){
       log(`  ⚠ ${repo.owner}/${repo.repo}: ${e.friendly||e.message} — usando caché expirada.`,'warn');
-      return { items:cache.items, source:'cache-stale', etag:cache.etag, fromCache:true, stale:true };
+      const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Caché expirada (sin red)');
+      return { items:cache.items, source:'cache-stale', etag:cache.etag, fromCache:true, stale:true, stats };
     }
     throw e; // sin caché y sin red: el repo falla
   }
@@ -2222,7 +2420,8 @@ async function loadRepo(repo){
   if(treeResult.status === 304){
     log(`  ✓ ${repo.owner}/${repo.repo}: 304 — sin cambios. Caché refrescada.`,'ok');
     refreshCacheTs(repo.owner, repo.repo);
-    return { items:cache.items, source:'cache-revalidated', etag:previousEtag, fromCache:true };
+    const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Correcto (sin cambios)');
+    return { items:cache.items, source:'cache-revalidated', etag:previousEtag, fromCache:true, stats };
   }
 
   // ── CASO 3: árbol nuevo ───────────────────
@@ -2232,10 +2431,13 @@ async function loadRepo(repo){
   // Validar estructura mínima
   const hasManifest   = tree.some(e => e.type==='blob' && e.path==='manifest.json');
   const hasCategories = tree.some(e => e.type==='tree' && !e.path.includes('/') && !isReserved(e.path));
+  // [V1.5 · Mejora 1] Una biblioteca compuesta únicamente por enlaces
+  // (root links.json, sin carpetas de categorías) es una estructura válida.
+  const hasRootLinks  = tree.some(e => e.type==='blob' && e.path==='links.json');
 
-  if(!hasManifest && !hasCategories){
+  if(!hasManifest && !hasCategories && !hasRootLinks){
     return { items:[], source:'invalid', etag, fromCache:false,
-             error:'Sin manifest.json ni carpetas de categorías.' };
+             error:'Sin manifest.json, carpetas de categorías ni links.json.' };
   }
 
   // ── Intentar manifest primero (si existe) ──
@@ -2267,11 +2469,15 @@ async function loadRepo(repo){
     items = await loadFromTree(repo, tree);
   }
 
+  // [V1.5 · Mejora 4] Deduplicar por id antes de cachear y contar.
+  items = dedupeItems(items);
+
   // Guardar en caché
   setRepoCache(repo.owner, repo.repo, items, etag);
   log(`  ✓ ${repo.owner}/${repo.repo}: ${items.length} item(s) cargados via ${loadMethod}.`,'ok');
+  const stats = logRepoSummary(repo, items, performance.now()-_t0);
 
-  return { items, source:loadMethod, etag, fromCache:false };
+  return { items, source:loadMethod, etag, fromCache:false, stats };
 }
 
 // ═══════════════════════════════════════════════
@@ -2890,7 +3096,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.1 — Carga iniciada','sys');
+  log('LemonPlus V1.5 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -2958,6 +3164,7 @@ async function startLoad(){
 
   let okCount     = 0;
   let cachedCount = 0;
+  const globalStats = []; // [V1.5] acumulador de stats por repo
 
   for(const s of settled){
     const payload = s.value ?? { repo:null, ok:false, error:s.reason };
@@ -3000,6 +3207,7 @@ async function startLoad(){
     DB.push(...result.items);
     okCount++;
     if(isFromCache) cachedCount++;
+    if(result.stats) globalStats.push(result.stats); // [V1.5]
   }
 
   // ── Actualizar caché combinada ─────────────
@@ -3054,8 +3262,18 @@ async function startLoad(){
     log(`✓ Carga completada — ${DB.length} items, ${cats.size} categorías, ${apiCallCount} API call(s) a GitHub.`,'ok');
   }
 
+  // [V1.5 · Mejora 5] Resumen global agregado de todos los repos
+  if(globalStats.length){
+    const totalArchivos   = globalStats.reduce((a,s)=>a+s.archivos,   0);
+    const totalLinks      = globalStats.reduce((a,s)=>a+s.links,      0);
+    const totalMetadata   = globalStats.reduce((a,s)=>a+s.metadata,   0);
+    const totalMiniaturas = globalStats.reduce((a,s)=>a+s.miniaturas, 0);
+    log('── Resumen global ──','sys');
+    log(`   Archivos: ${totalArchivos} · Links: ${totalLinks} · Metadata: ${totalMetadata} · Miniaturas: ${totalMiniaturas}`,'dim');
+  }
+
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.1 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.5 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -4311,7 +4529,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.1 — Performance Report');
+    console.group('🍋 LemonPlus V1.5 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
