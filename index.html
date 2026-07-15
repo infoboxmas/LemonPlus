@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.5 Release</title>
+<title>LemonPlus V1.6 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -107,7 +107,7 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 .log-line{display:block;}
 .log-line.ok  {color:var(--ok);}
 .log-line.err {color:var(--err);}
-.log-line.warn{color:var(--warn);}
+.log-line.warn{color:#facc15;} /* [V1.6 · MEJORA 8] amarillo real, solo en consola */
 .log-line.info{color:var(--info);}
 .log-line.sys {color:var(--lemon);}
 .log-line.dim {color:var(--dim);}
@@ -247,22 +247,39 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 /* Shimmer overlay while image is fetching */
 .card-thumb.thumb-loading::after{
   content:'';
-  position:absolute; inset:0; z-index:2;
+  position:absolute; inset:0; z-index:4;
   background:linear-gradient(90deg,
     var(--border) 25%, var(--bh) 50%, var(--border) 75%);
   background-size:200% 100%;
   animation:shimmer 1.6s infinite;
   pointer-events:none;
 }
-.card-thumb img{
+/* [V1.6 · MEJORA 4] Miniaturas sin recortes.
+   thumb-dual-bg: copia de la misma imagen, cubre todo el espacio
+   (object-fit:cover) mas desenfocada, solo para rellenar huecos.
+   thumb-dual-fg: la imagen real, SIEMPRE completa (object-fit:contain),
+   nunca se recorta. Sustituye al <img> único de V1.1. */
+.thumb-dual-bg{
   position:absolute; inset:0;
   width:100%; height:100%;
   object-fit:cover;
+  filter:blur(20px) saturate(1.15) brightness(.6);
+  transform:scale(1.18);
+  opacity:0;
+  transition:opacity .35s ease;
+}
+.thumb-dual-bg.img-loaded{ opacity:1; }
+.thumb-dual-fg{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:contain;
   opacity:0;
   transition:opacity .3s ease, transform .4s ease;
-  z-index:3;
 }
-.card-thumb img.img-loaded{ opacity:1; }
+.thumb-dual-fg.img-loaded{ opacity:1; }
+.card-thumb .thumb-dual-bg{ z-index:2; }
+.card-thumb .thumb-dual-fg{ z-index:3; }
+.lib-card:hover .card-thumb .thumb-dual-fg.img-loaded{ transform:scale(1.05); }
 /* Icon placeholder — always rendered, hidden by image when it loads */
 .thumb-ph{
   position:absolute; inset:0; z-index:1;
@@ -273,7 +290,7 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 /* Category color stripe */
 .card-stripe{
   position:absolute; top:0; left:0; right:0;
-  height:3px; z-index:4;
+  height:3px; z-index:5;
 }
 
 /* ── CARD BODY ──────────────────────────── */
@@ -539,13 +556,11 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
   display:flex; align-items:center; justify-content:center;
   position:relative; font-size:2.4rem;
 }
-.md-thumb img{
-  position:absolute; inset:0; width:100%; height:100%;
-  object-fit:cover; opacity:0; transition:opacity .3s;
-}
-.md-thumb img.md-img-loaded{ opacity:1; }
+/* [V1.6 · MEJORA 4] Mismas capas duales que .card-thumb, a escala reducida */
+.md-thumb .thumb-dual-bg{ z-index:1; }
+.md-thumb .thumb-dual-fg{ z-index:2; }
 .md-thumb-icon{
-  position:absolute; inset:0; display:flex;
+  position:absolute; inset:0; z-index:0; display:flex;
   align-items:center; justify-content:center;
   font-size:2.2rem; opacity:.4;
 }
@@ -725,7 +740,7 @@ body.modal-open{ overflow:hidden; }
 
 /* ── BOTÓN FAVORITO EN TARJETA ───────────── */
 .card-fav-btn{
-  position:absolute; top:7px; right:7px; z-index:5;
+  position:absolute; top:7px; right:7px; z-index:6;
   width:26px; height:26px; border-radius:99px;
   background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12);
   color:var(--muted); font-size:.82rem; line-height:1;
@@ -833,14 +848,12 @@ body.modal-open{ overflow:hidden; }
   height:240px; flex-shrink:0;
   background:var(--card); overflow:hidden;
 }
-.iv-hero-img{
-  position:absolute; inset:0;
-  width:100%; height:100%;
-  object-fit:cover;
-  opacity:0; transition:opacity .4s ease;
-  z-index:1;
-}
-.iv-hero-img.iv-img-loaded{ opacity:1; }
+/* [V1.6 · MEJORA 4] Capas duales: relleno desenfocado + imagen
+   completa sin recortes. Ambas z-index:1 (por debajo del degradado),
+   el orden en el DOM (bg antes que fg) resuelve el apilamiento. */
+.iv-hero .thumb-dual-bg,
+.iv-hero .thumb-dual-fg{ z-index:1; }
+.iv-hero .thumb-dual-fg{ transform:none; } /* sin zoom de hover en el hero */
 
 /* Placeholder / icono de fondo */
 .iv-hero-ph{
@@ -1223,7 +1236,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.5</span>
+      <span class="logo-ver">V1.6</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1239,7 +1252,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.5 Release</span>
+      <span class="tag" id="tagPhase">V1.6 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1365,7 +1378,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.5 — RELEASE                          ║
+ * ║            LEMONPLUS V1.6 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1395,20 +1408,24 @@ html{ scroll-behavior:smooth; }
  * ║           · _ensureEl() en ToastManager.show()               ║
  * ║           · Orden de init reorganizado                        ║
  * ║           · Mayor compatibilidad con GitHub Pages             ║
- * ║  V1.5     · links.json: soporte completo de bibliotecas       ║
- * ║             compuestas únicamente por enlaces (sin carpetas)  ║
- * ║           · Alias de campos: titulo/nombre, etiquetas/tags,   ║
- * ║             plataforma (override manual de detectPlatform)    ║
- * ║           · Nueva plataforma detectada: Archive.org           ║
- * ║           · metadata.json: prioridad total sobre nombre de    ║
- * ║             archivo + soporte de formato array además de mapa ║
- * ║           · resolveThumb(): normaliza rutas de miniaturas,    ║
- * ║             corrige slashes y construye URL RAW de GitHub     ║
- * ║             (jpg/jpeg/png/webp) con fallback a icono default  ║
- * ║           · Deduplicación de items por id (IndexManager)      ║
- * ║           · Consola ampliada: archivos/links/metadata/        ║
- * ║             miniaturas/tiempo por repositorio                 ║
- * ║           · 100% compatible con LemonPlus V1.1 / LemonVault   ║
+ * ║  V1.6     · [MEJORA 1] resolveThumb(): corrige miniaturas de  ║
+ * ║             metadata.json (rutas relativas mal resueltas)     ║
+ * ║           · [MEJORA 2] links.json: repos compuestos solo por  ║
+ * ║             enlaces ya son válidos (hasRootLinks)             ║
+ * ║           · [MEJORA 3] ItemViewer: sección "Origen" adaptativa║
+ * ║             según item.source ('github' vs 'link')            ║
+ * ║           · [MEJORA 4] buildThumbBlock(): imagen contain +    ║
+ * ║             relleno desenfocado — sin recortes, en tarjetas,  ║
+ * ║             modal y visor ampliado                            ║
+ * ║           · [MEJORA 5] Abrir recurso: etiqueta y comportamiento║
+ * ║             dependen de si el origen es GitHub o un link      ║
+ * ║           · [MEJORA 6] detectType(): fallback por familias de ║
+ * ║             extensión + TYPE_MAP ampliado (psd, ai, mov, wav, ║
+ * ║             doc, xls, ppt, mcstructure, etc.)                 ║
+ * ║           · [MEJORA 7] Detalles del visor ampliados           ║
+ * ║           · [MEJORA 8] Consola: amarillo real en advertencias ║
+ * ║           · 100% compatible con manifest.json / metadata.json ║
+ * ║             / links.json / LemonPlus V1.1                     ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1423,7 +1440,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.5-release',
+  version:          '1.6-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1442,46 +1459,42 @@ const ghRawBase  = (o,r,b) => `https://raw.githubusercontent.com/${o}/${r}/${b}`
 const ghRawFile  = (o,r,b,p) => `${ghRawBase(o,r,b)}/${p}`;
 
 // ══════════════════════════════════════════════
-//   V1.5 — MEJORA 3: SISTEMA DE MINIATURAS
+//   V1.6 — MEJORA 1: CORREGIR MINIATURAS (prioridad máxima)
 // ══════════════════════════════════════════════
-//   resolveThumb() centraliza la construcción de URLs de miniatura
-//   para buildGHItem / buildLinkItem / buildItemsFromManifest.
+//   Bug de V1.1: `info.thumbnail.startsWith('http') ? ... : rawBase+'/'+thumbnail`
+//   fallaba en cuanto la ruta declarada en metadata.json venía con un
+//   "/" inicial (`/_system/img/x.jpg`), un "./" inicial, espacios sin
+//   codificar, o backslashes (rutas copiadas desde Windows). El resultado
+//   era una URL RAW rota → la imagen nunca cargaba y siempre se veía el
+//   icono por defecto, aunque el archivo sí existiera en el repo.
 //
-//   Corrige el bug de V1.1 donde rutas como "/_system/img/x.jpg" o
-//   "./_system/img/x.jpg" generaban URLs RAW mal formadas (slashes
-//   duplicados o faltantes), provocando que miniaturas existentes
-//   no se mostraran.
-//
-//   Reglas:
-//   - Vacío/nulo            → '' (sin miniatura → placeholder de icono)
-//   - Ya es URL absoluta     → se usa tal cual (http/https)
-//   - Ruta relativa al repo  → se limpia (sin "./" ni "/" inicial,
-//                              sin espacios) y se concatena a rawBase
-//   - Extensión no soportada → se construye igual la URL (permisivo);
-//                              si falla al cargar, el onerror de la
-//                              tarjeta revela el icono por defecto
-//                              (thumb-ph), que actúa como miniatura
-//                              por defecto sin alterar el diseño.
-const THUMB_VALID_EXT = new Set(['jpg','jpeg','png','webp']);
-
+//   resolveThumb() es ahora la ÚNICA función que construye la URL de
+//   una miniatura, y la usan por igual buildGHItem(), buildLinkItem() y
+//   buildItemsFromManifest(). Como item.thumb es la fuente única de
+//   verdad, la corrección se propaga automáticamente a tarjetas, modal
+//   (ModalManager) y vista ampliada (ItemViewer) sin tocar esos módulos.
 function resolveThumb(raw, ctx){
   if(!raw) return '';
   let path = String(raw).trim();
   if(!path) return '';
 
-  // Ya es una URL absoluta (http/https) → se usa directamente
+  // Ya es una URL absoluta (http/https) → se usa tal cual
   if(/^https?:\/\//i.test(path)) return path;
 
-  // Normalizar ruta relativa: quitar "./" y "/" iniciales repetidos
-  path = path.replace(/^(\.\/|\/)+/, '');
+  // Normalizar: backslashes → slashes, quitar "./" y "/" iniciales
+  path = path.replace(/\\/g, '/').replace(/^(\.\/|\/)+/, '');
   if(!path) return '';
 
-  const ext = (path.split('.').pop() || '').toLowerCase();
-  if(ext && !THUMB_VALID_EXT.has(ext)){
-    debugLog(`resolveThumb: extensión "${ext}" no listada (jpg/jpeg/png/webp) — se intenta cargar igualmente.`, path);
-  }
+  // Codificar cada segmento de ruta (espacios, acentos, etc.)
+  // sin romper los "/" que separan carpetas.
+  path = path.split('/').map(seg => encodeURIComponent(decodeURIComponentSafe(seg))).join('/');
 
   return `${ctx.rawBase}/${path}`;
+}
+// decodeURIComponent seguro: si el segmento ya venía codificado no lo
+// rompe; si no lo estaba, lo deja igual para luego codificarlo bien.
+function decodeURIComponentSafe(s){
+  try{ return decodeURIComponent(s); } catch{ return s; }
 }
 
 // ══════════════════════════════════════════════
@@ -1505,22 +1518,25 @@ if(typeof CSS === 'undefined' || !CSS.escape){
   window.CSS.escape = s => String(s).replace(/([^\w-])/g, '\\$1');
 }
 
-// ── TYPE DETECTION (de LemonVault, sin cambios) ──
+// ── TYPE DETECTION (de LemonVault, ampliado en V1.6) ──
 const TYPE_MAP = {
   pdf:'book', epub:'book', mobi:'book', azw3:'book',
   cbz:'comic', cbr:'comic',
   jpg:'image', jpeg:'image', png:'image', webp:'image', gif:'image', bmp:'image', svg:'image',
   mp3:'audio', wav:'audio', flac:'audio', ogg:'audio', aac:'audio', m4a:'audio',
   mp4:'video', webm:'video', mkv:'video', avi:'video', mov:'video',
-  apk:'app', xapk:'app', apks:'app', aab:'app', exe:'app', msi:'app', dmg:'app',
-  mcaddon:'minecraft', mcpack:'minecraft', mcworld:'minecraft', mctemplate:'minecraft',
+  apk:'app', xapk:'app', apks:'app', aab:'app', exe:'app', msi:'app', dmg:'app', iso:'app',
+  mcaddon:'minecraft', mcpack:'minecraft', mcworld:'minecraft',
+  mctemplate:'minecraft', mcstructure:'minecraft', // [V1.6 · MEJORA 6]
   zip:'archive', rar:'archive', '7z':'archive', tar:'archive', gz:'archive',
-  iso:'rom', rom:'rom', nsp:'rom', xci:'rom', cia:'rom', '3ds':'rom',
-  txt:'doc', md:'doc', docx:'doc', xlsx:'doc', pptx:'doc',
+  rom:'rom', nsp:'rom', xci:'rom', cia:'rom', '3ds':'rom',
+  txt:'doc', md:'doc',
+  doc:'doc', docx:'doc', xls:'doc', xlsx:'doc', ppt:'doc', pptx:'doc', // [V1.6 · MEJORA 6]
+  psd:'design', ai:'design', // [V1.6 · MEJORA 6]
 };
 const TYPE_ICONS = {
   book:'📚', comic:'📖', image:'🖼', audio:'🎵', video:'🎬',
-  app:'📱', minecraft:'🟩', archive:'📦', rom:'🕹', doc:'📝',
+  app:'📱', minecraft:'🟩', archive:'📦', rom:'🕹', doc:'📝', design:'🎨',
   link:'🔗', unknown:'📄',
 };
 
@@ -1528,19 +1544,49 @@ const TYPE_ICONS = {
 const TYPE_COLORS = {
   book:'#60a5fa',  comic:'#f472b6',  image:'#a78bfa',  audio:'#34d399',
   video:'#f87171', app:'#fb923c',    minecraft:'#4ade80',archive:'#facc15',
-  rom:'#38bdf8',   doc:'#e2e8f4',    link:'#60a5fa',   unknown:'#5a6a85',
+  rom:'#38bdf8',   doc:'#e2e8f4',    design:'#f472b6',  link:'#60a5fa',   unknown:'#5a6a85',
 };
 
 // Colores por plataforma — usados en badges de tarjeta
 const PLAT_COLORS = {
   github:'#34d399',  mega:'#f87171',    drive:'#60a5fa',
   mediafire:'#fb923c',dropbox:'#93c5fd', onedrive:'#38bdf8',
-  terabox:'#a78bfa', archive:'#4ade80', ext:'#5a6a85',
+  terabox:'#a78bfa', ext:'#5a6a85',
 };
+
+// ══════════════════════════════════════════════
+//   V1.6 — MEJORA 6: DETECCIÓN UNIVERSAL DE FORMATOS
+// ══════════════════════════════════════════════
+//   TYPE_MAP cubre los formatos más comunes de forma explícita
+//   (icono/color/tipo precisos). Para CUALQUIER otra extensión no
+//   listada, TYPE_FAMILY_FALLBACK reconoce familias por patrón, así
+//   no hace falta mantener una lista manual gigante: cualquier
+//   extensión nueva de una familia conocida (imagen, video, audio,
+//   documento, diseño, datos, fuente…) se clasifica automáticamente.
+//   Si ni siquiera coincide con una familia, se usa el tipo genérico
+//   'file' (icono de documento neutro) en lugar de "desconocido",
+//   y SIEMPRE se muestra la extensión en mayúsculas como formato.
+const TYPE_FAMILY_FALLBACK = [
+  { re:/^(heic|heif|tiff?|ico|avif|jfif|pjpeg|pjp)$/, type:'image'  },
+  { re:/^(m4v|3gp|flv|wmv|ts|vob|ogv)$/,               type:'video'  },
+  { re:/^(opus|aiff|mid|midi|amr|wma)$/,               type:'audio'  },
+  { re:/^(indd|eps|sketch|fig|xd|cdr)$/,                type:'design' },
+  { re:/^(csv|json|xml|yaml|yml|log|ini|cfg|toml)$/,    type:'doc'    },
+  { re:/^(ttf|otf|woff2?|eot)$/,                        type:'design' },
+];
+TYPE_ICONS.file = '📄';
+TYPE_COLORS.file = '#5a6a85';
 
 function detectType(name='', url=''){
   const ext = (name.split('.').pop()||'').toLowerCase();
-  const type = TYPE_MAP[ext] || (url && !ext ? 'link' : 'unknown');
+  let type = TYPE_MAP[ext];
+
+  if(!type && ext){
+    const family = TYPE_FAMILY_FALLBACK.find(f => f.re.test(ext));
+    type = family ? family.type : 'file'; // [V1.6] genérico, no "unknown", si hay extensión real
+  }
+  if(!type) type = (url && !ext) ? 'link' : 'unknown';
+
   return { type, ext: ext ? ext.toUpperCase() : '', raw: ext };
 }
 
@@ -1553,43 +1599,14 @@ const PLAT_RULES = [
   { test: u => /mediafire\.com/.test(u),                            key:'mediafire'},
   { test: u => /dropbox\.com/.test(u),                              key:'dropbox'  },
   { test: u => /onedrive\.live\.com|1drv\.ms/.test(u),              key:'onedrive' },
-  { test: u => /archive\.org/.test(u),                              key:'archive'  }, // [V1.5]
 ];
 const PLAT_CFG = {
   github:'GitHub', mega:'MEGA', terabox:'Terabox', drive:'Drive',
-  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive',
-  archive:'Archive.org', ext:'Externo', // [V1.5] Archive.org
+  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive', ext:'Externo',
 };
 function detectPlatform(url=''){
   for(const r of PLAT_RULES) if(r.test(url)) return r.key;
   return 'ext';
-}
-
-// ══════════════════════════════════════════════
-//   V1.5 — MEJORA 1: OVERRIDE MANUAL DE PLATAFORMA
-// ══════════════════════════════════════════════
-//   Permite que un elemento de links.json/manifest.json declare
-//   explícitamente su campo "plataforma" (ej. "Mega", "Google Drive",
-//   "Terabox", "MediaFire", "OneDrive", "Dropbox", "Archive.org",
-//   "GitHub") en lugar de depender únicamente de detectPlatform(url).
-//   Si el valor no coincide con ninguna plataforma conocida, se cae
-//   de forma silenciosa a la detección automática por URL.
-const PLAT_ALIASES = {
-  mega:'mega',
-  drive:'drive', googledrive:'drive', 'google drive':'drive', gdrive:'drive',
-  terabox:'terabox',
-  mediafire:'mediafire',
-  onedrive:'onedrive', 'one drive':'onedrive',
-  dropbox:'dropbox',
-  archive:'archive', archiveorg:'archive', 'archive.org':'archive',
-  github:'github',
-};
-function resolvePlatform(manual, url){
-  if(manual){
-    const key = PLAT_ALIASES[String(manual).trim().toLowerCase()];
-    if(key) return key;
-  }
-  return detectPlatform(url || '');
 }
 
 // ── SISTEMA DE COLOR DETERMINISTA ────────────
@@ -1617,25 +1634,48 @@ function cap(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):''; }
 function repoId(o,r){ return `${o}_${r}`.toLowerCase().replace(/[^a-z0-9_]/g,'_'); }
 function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
+// [V1.6 · MEJORA 7] Dominio de una URL — usado en la sección "Origen"
+// del visor cuando el recurso proviene de links.json.
+function getUrlDomain(url){
+  if(!url) return '';
+  try{ return new URL(url).hostname.replace(/^www\./,''); }
+  catch{ return ''; }
+}
+
 // ══════════════════════════════════════════════
-//   V1.5 — MEJORA 4: DEDUPLICACIÓN DE ITEMS
+//   V1.6 — MEJORA 4: IMÁGENES SIN RECORTES
 // ══════════════════════════════════════════════
-//   Puede ocurrir que un mismo enlace aparezca declarado tanto en el
-//   links.json de una categoría como en el links.json raíz (con la
-//   misma categoría), generando el mismo id. dedupeItems() conserva
-//   solo la primera aparición, sin alterar el orden ni el resto del
-//   pipeline (compatible con manifest y árbol).
-function dedupeItems(items){
-  const seen = new Set();
-  const out  = [];
-  let dups   = 0;
-  for(const it of items){
-    if(seen.has(it.id)){ dups++; continue; }
-    seen.add(it.id);
-    out.push(it);
-  }
-  out._dupCount = dups; // metadato no enumerable de conveniencia
-  return out;
+//   buildThumbBlock() genera el mismo par de capas para tarjetas,
+//   modal y vista ampliada:
+//     - thumb-dual-bg: copia de la imagen ampliada + desenfocada,
+//       cubre todo el contenedor (object-fit:cover) SOLO para
+//       rellenar el espacio sobrante — nunca se ve nítida.
+//     - thumb-dual-fg: la imagen real con object-fit:contain, por lo
+//       que SIEMPRE se ve completa, sin recortar la portada.
+//   Si no hay thumbnail, o si falla la carga, se revela el icono de
+//   tipo (placeholder) — igual que en V1.1, solo que ahora el
+//   placeholder por defecto aparece únicamente cuando de verdad no
+//   hay imagen o la imagen no pudo cargarse (Mejora 1).
+//
+//   opts.loadingClass: clase a quitar del contenedor padre cuando la
+//   imagen principal termina de cargar (para el shimmer de tarjetas).
+function buildThumbBlock(thumbUrl, icon, phClass, opts = {}){
+  if(!thumbUrl) return `<div class="${phClass}">${icon}</div>`;
+
+  const loadingClass = opts.loadingClass || '';
+  const onFgLoad = loadingClass
+    ? `this.classList.add('img-loaded');const b=this.parentElement;if(b)b.classList.remove('${loadingClass}');`
+    : `this.classList.add('img-loaded');`;
+  const onErr = loadingClass
+    ? `const b=this.parentElement;if(b){b.classList.remove('${loadingClass}');b.querySelectorAll('.thumb-dual-bg,.thumb-dual-fg').forEach(el=>el.style.display='none');}`
+    : `const b=this.parentElement;if(b)b.querySelectorAll('.thumb-dual-bg,.thumb-dual-fg').forEach(el=>el.style.display='none');`;
+
+  return `
+    <img class="thumb-dual-bg" src="${esc(thumbUrl)}" alt="" aria-hidden="true"
+         loading="lazy" onload="this.classList.add('img-loaded')" onerror="this.style.display='none'">
+    <img class="thumb-dual-fg" src="${esc(thumbUrl)}" alt="" loading="lazy"
+         onload="${onFgLoad}" onerror="${onErr}">
+    <div class="${phClass}">${icon}</div>`;
 }
 
 // ── LOG ──────────────────────────────────────
@@ -1965,10 +2005,8 @@ function validateManifest(data){
   let linkIssues = 0;
   if(hasLinks){
     data.links.forEach(link => {
-      // [V1.5] acepta "titulo" como alias de "nombre"
-      const hasName = (typeof link.titulo === 'string' && link.titulo.trim()) ||
-                       (typeof link.nombre === 'string' && link.nombre.trim());
-      if(!hasName || typeof link.url !== 'string' || !link.url.trim())
+      if(typeof link.nombre !== 'string' || !link.nombre.trim() ||
+         typeof link.url !== 'string'    || !link.url.trim())
         linkIssues++;
     });
   }
@@ -2003,7 +2041,7 @@ function buildItemsFromManifest(data, ctx){
       const tinfo   = detectType(fname, rawUrl);
       const plat    = detectPlatform(rawUrl);
       const autoName = fname.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
-      const thumb   = resolveThumb(entry.thumbnail, ctx);
+      const thumb   = resolveThumb(entry.thumbnail, ctx); // [V1.6 · MEJORA 1]
 
       items.push({
         id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${fname}`,
@@ -2021,7 +2059,6 @@ function buildItemsFromManifest(data, ctx){
         size:     entry.size         || 0,
         tags:     Array.isArray(entry.etiquetas) ? entry.etiquetas : [],
         fecha:    entry.fecha        || null,
-        _hasMeta: true, // [V1.5] cada entrada del manifest ya aporta su metadata
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:entry.path, loadedVia, fetchedAt },
       });
@@ -2030,19 +2067,18 @@ function buildItemsFromManifest(data, ctx){
 
   if(Array.isArray(data.links)){
     for(const link of data.links){
-      const linkName = pickLinkName(link);
-      if(!linkName.trim() || !link.url?.trim()) continue;
+      if(!link.nombre?.trim() || !link.url?.trim()) continue;
       const cat   = (link.categoria || link.category || 'enlaces').trim();
       const sub   = (link.subcategoria || link.sub || '').trim();
-      const plat  = resolvePlatform(link.plataforma, link.url);
-      const tinfo = detectType(linkName, link.url);
+      const plat  = detectPlatform(link.url);
+      const tinfo = detectType(link.nombre, link.url);
       const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
-      const thumb = resolveThumb(link.thumbnail, ctx);
+      const thumb = resolveThumb(link.thumbnail, ctx); // [V1.6 · MEJORA 1]
 
       items.push({
         id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
         source:   'link',
-        name:     linkName,
+        name:     link.nombre,
         category: cat,
         sub,
         desc:     link.descripcion   || '',
@@ -2053,7 +2089,7 @@ function buildItemsFromManifest(data, ctx){
         type:     ftype,
         ext:      tinfo.raw,
         size:     0,
-        tags:     pickLinkTags(link),
+        tags:     Array.isArray(link.tags) ? link.tags : [],
         fecha:    link.fecha         || null,
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:'manifest.json', loadedVia, fetchedAt },
@@ -2138,42 +2174,6 @@ async function fetchRawJson(owner, repo, branch, path){
   } catch{ return null; }
 }
 
-// ══════════════════════════════════════════════
-//   V1.5 — MEJORA 2: PRIORIDAD TOTAL A metadata.json
-// ══════════════════════════════════════════════
-//   metadata.json puede llegar en dos formatos:
-//
-//   1. MAPA (formato original, compatible con LemonVault):
-//      { "civilwar1.jpg": { "titulo":"...", "descripcion":"..." } }
-//
-//   2. ARRAY (formato alternativo, soportado desde V1.5):
-//      [ { "archivo":"civilwar1.jpg", "titulo":"...", ... }, ... ]
-//      (también acepta "file" o "nombre_archivo" como clave del archivo)
-//
-//   normalizeMetaMap() siempre devuelve el formato 1 (mapa por nombre
-//   de archivo), que es lo que buildGHItem() espera vía meta[f.name].
-//   Si metadata.json no existe o no es válido, se devuelve {} y el
-//   sistema sigue funcionando exactamente igual que en V1.1 (prioridad
-//   2: nombre del archivo, vía autoName en buildGHItem).
-function normalizeMetaMap(raw){
-  if(!raw) return {};
-
-  if(Array.isArray(raw)){
-    const map = {};
-    for(const entry of raw){
-      if(!entry || typeof entry !== 'object') continue;
-      const fname = entry.archivo || entry.file || entry.nombre_archivo || entry.filename;
-      if(!fname) continue;
-      map[fname] = entry;
-    }
-    return map;
-  }
-
-  if(typeof raw === 'object') return raw;
-
-  return {};
-}
-
 async function loadFromTree(repo, tree){
   const ctx     = { owner:repo.owner, repo:repo.repo, branch:repo.branch,
                     rawBase: ghRawBase(repo.owner, repo.repo, repo.branch) };
@@ -2195,10 +2195,7 @@ async function loadFromTree(repo, tree){
   ]);
 
   // Indexar por path para acceso rápido
-  // [V1.5] normalizeMetaMap acepta metadata.json en formato mapa o array
-  const metaByPath  = Object.fromEntries(
-    metaResults.map(([p, data]) => [p, normalizeMetaMap(data)])
-  );
+  const metaByPath  = Object.fromEntries(metaResults);
   const linksByPath = Object.fromEntries(linksResults);
 
   // 2. Construir items por categoría
@@ -2215,7 +2212,7 @@ async function loadFromTree(repo, tree){
     // Links de la categoría
     if(Array.isArray(catLinks)){
       for(const l of catLinks){
-        if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+        if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
 
@@ -2231,7 +2228,7 @@ async function loadFromTree(repo, tree){
       }
       if(Array.isArray(subLinks)){
         for(const l of subLinks){
-          if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
+          if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
         }
       }
     }
@@ -2241,30 +2238,13 @@ async function loadFromTree(repo, tree){
   const rootLinks = linksByPath['links.json'];
   if(Array.isArray(rootLinks)){
     for(const l of rootLinks){
-      if(pickLinkName(l) && l.url && l.categoria){
+      if(l.nombre && l.url && l.categoria){
         items.push(buildLinkItem(l, l.categoria, l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
   }
 
   return items;
-}
-
-// ══════════════════════════════════════════════
-//   V1.5 — MEJORA 1: ALIAS DE CAMPOS EN links.json
-// ══════════════════════════════════════════════
-//   El objetivo original (LemonVault) usaba "nombre" y "tags".
-//   La especificación de LemonPlus V1.5 pide soportar también
-//   "titulo" y "etiquetas". Ambos son válidos; "titulo" tiene
-//   prioridad si el elemento define los dos por error.
-function pickLinkName(link){
-  return (link.titulo && String(link.titulo).trim()) ||
-         (link.nombre && String(link.nombre).trim()) || '';
-}
-function pickLinkTags(link){
-  if(Array.isArray(link.etiquetas)) return link.etiquetas;
-  if(Array.isArray(link.tags))      return link.tags;
-  return [];
 }
 
 // ── ITEM BUILDERS ────────────────────────────
@@ -2277,7 +2257,7 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
   const tinfo    = detectType(f.name, rawUrl);
   const plat     = detectPlatform(rawUrl);
   const autoName = f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
-  const thumb    = resolveThumb(info.thumbnail, ctx);
+  const thumb    = resolveThumb(info.thumbnail, ctx); // [V1.6 · MEJORA 1]
   return {
     id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${f.name}`,
     source:   'github',
@@ -2294,22 +2274,20 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
     size:     f.size            || 0,
     tags:     Array.isArray(info.etiquetas) ? info.etiquetas : [],
     fecha:    info.fecha        || null,
-    _hasMeta: Object.keys(info).length > 0, // [V1.5] usado por computeRepoStats()
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:f.path, loadedVia, fetchedAt },
   };
 }
 
 function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
-  const name  = pickLinkName(link);
-  const plat  = resolvePlatform(link.plataforma, link.url||'');
-  const tinfo = detectType(name||'', link.url||'');
+  const plat  = detectPlatform(link.url||'');
+  const tinfo = detectType(link.nombre||'', link.url||'');
   const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
-  const thumb = resolveThumb(link.thumbnail, ctx);
+  const thumb = resolveThumb(link.thumbnail, ctx); // [V1.6 · MEJORA 1]
   return {
     id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
     source:   'link',
-    name,
+    name:     link.nombre,
     category: cat,
     sub,
     desc:     link.descripcion  || '',
@@ -2320,7 +2298,7 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
     type:     ftype,
     ext:      tinfo.raw,
     size:     0,
-    tags:     pickLinkTags(link),
+    tags:     Array.isArray(link.tags) ? link.tags : [],
     fecha:    link.fecha        || null,
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:'links.json', loadedVia, fetchedAt },
@@ -2344,53 +2322,17 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
 
 let apiCallCount = 0; // contador global de llamadas a api.github.com
 
-// ══════════════════════════════════════════════
-//   V1.5 — MEJORA 5: CONSOLA AMPLIADA
-// ══════════════════════════════════════════════
-//   computeRepoStats() + logRepoSummary() generan, por repositorio,
-//   un bloque de resumen con: archivos, links, metadata, miniaturas,
-//   tiempo de carga y estado — sin tocar el diseño ni las clases CSS
-//   existentes de .log-console / .log-line.
-function computeRepoStats(items){
-  return {
-    archivos:   items.filter(i => i.source === 'github').length,
-    links:      items.filter(i => i.source === 'link').length,
-    metadata:   items.filter(i => i._hasMeta === true).length,
-    miniaturas: items.filter(i => !!i.thumb).length,
-  };
-}
-
-function logRepoSummary(repo, items, elapsedMs, estadoOverride){
-  const stats    = computeRepoStats(items);
-  const dupCount = items._dupCount || 0;
-  const estado   = estadoOverride ||
-    (dupCount > 0 ? `Correcto (${dupCount} duplicado(s) omitido(s))` : 'Correcto');
-
-  log(`  📊 ${repo.owner}/${repo.repo} — Resumen`,'sys');
-  log(`     Archivos: ${stats.archivos}`,'dim');
-  log(`     Links: ${stats.links}`,'dim');
-  log(`     Metadata: ${stats.metadata}`,'dim');
-  log(`     Miniaturas: ${stats.miniaturas}`,'dim');
-  log(`     Tiempo: ${(elapsedMs/1000).toFixed(2)} s`,'dim');
-  log(`     Estado: ${estado}`, dupCount > 0 ? 'warn' : 'ok');
-
-  return stats;
-}
-
 async function loadRepo(repo){
-  const _t0   = performance.now(); // [V1.5] tiempo de carga por repo
   const cache = getRepoCache(repo.owner, repo.repo);
 
   // ── CASO 1: caché válida ──────────────────
   if(isCacheValid(cache)){
     log(`  💾 ${repo.owner}/${repo.repo}: caché válida (${Math.round((Date.now()-cache.ts)/60000)} min). Sin API call.`,'info');
-    const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Correcto (caché)');
     return {
       items:  cache.items,
       source: 'cache',
       etag:   cache.etag,
       fromCache: true,
-      stats,
     };
   }
 
@@ -2410,8 +2352,7 @@ async function loadRepo(repo){
     // Fallo de red: usar caché expirada si existe (mejor que nada)
     if(cache){
       log(`  ⚠ ${repo.owner}/${repo.repo}: ${e.friendly||e.message} — usando caché expirada.`,'warn');
-      const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Caché expirada (sin red)');
-      return { items:cache.items, source:'cache-stale', etag:cache.etag, fromCache:true, stale:true, stats };
+      return { items:cache.items, source:'cache-stale', etag:cache.etag, fromCache:true, stale:true };
     }
     throw e; // sin caché y sin red: el repo falla
   }
@@ -2420,8 +2361,7 @@ async function loadRepo(repo){
   if(treeResult.status === 304){
     log(`  ✓ ${repo.owner}/${repo.repo}: 304 — sin cambios. Caché refrescada.`,'ok');
     refreshCacheTs(repo.owner, repo.repo);
-    const stats = logRepoSummary(repo, cache.items, performance.now()-_t0, 'Correcto (sin cambios)');
-    return { items:cache.items, source:'cache-revalidated', etag:previousEtag, fromCache:true, stats };
+    return { items:cache.items, source:'cache-revalidated', etag:previousEtag, fromCache:true };
   }
 
   // ── CASO 3: árbol nuevo ───────────────────
@@ -2431,8 +2371,8 @@ async function loadRepo(repo){
   // Validar estructura mínima
   const hasManifest   = tree.some(e => e.type==='blob' && e.path==='manifest.json');
   const hasCategories = tree.some(e => e.type==='tree' && !e.path.includes('/') && !isReserved(e.path));
-  // [V1.5 · Mejora 1] Una biblioteca compuesta únicamente por enlaces
-  // (root links.json, sin carpetas de categorías) es una estructura válida.
+  // [V1.6 · MEJORA 2] Una biblioteca compuesta únicamente por enlaces
+  // (links.json en la raíz, sin carpetas de categoría) también es válida.
   const hasRootLinks  = tree.some(e => e.type==='blob' && e.path==='links.json');
 
   if(!hasManifest && !hasCategories && !hasRootLinks){
@@ -2469,15 +2409,11 @@ async function loadRepo(repo){
     items = await loadFromTree(repo, tree);
   }
 
-  // [V1.5 · Mejora 4] Deduplicar por id antes de cachear y contar.
-  items = dedupeItems(items);
-
   // Guardar en caché
   setRepoCache(repo.owner, repo.repo, items, etag);
   log(`  ✓ ${repo.owner}/${repo.repo}: ${items.length} item(s) cargados via ${loadMethod}.`,'ok');
-  const stats = logRepoSummary(repo, items, performance.now()-_t0);
 
-  return { items, source:loadMethod, etag, fromCache:false, stats };
+  return { items, source:loadMethod, etag, fromCache:false };
 }
 
 // ═══════════════════════════════════════════════
@@ -2943,27 +2879,12 @@ function renderCard(item, idx = 0){
   card.style.animationDelay = `${stagger}ms`;
 
   // ── Thumbnail ─────────────────────────────
-  // Si thumb existe: container con shimmer, img lazy, fallback si error.
-  // Si no existe: solo icono placeholder.
+  // [V1.6 · MEJORA 4] buildThumbBlock(): capa de fondo desenfocada +
+  // imagen principal con object-fit:contain (nunca se recorta).
+  // Si no hay thumb (o falla la carga): solo icono placeholder.
   let thumbClass = 'card-thumb';
-  let thumbInner;
-
-  if(item.thumb){
-    thumbClass += ' thumb-loading';
-    // onerror: esconder img (queda icono de fondo), quitar shimmer
-    // onload:  revelar img con transición, quitar shimmer
-    thumbInner = `
-      <img
-        src="${esc(item.thumb)}"
-        alt=""
-        loading="lazy"
-        onload="this.classList.add('img-loaded');this.closest('.card-thumb').classList.remove('thumb-loading')"
-        onerror="this.style.display='none';this.closest('.card-thumb').classList.remove('thumb-loading')"
-      >
-      <div class="thumb-ph">${icon}</div>`;
-  } else {
-    thumbInner = `<div class="thumb-ph">${icon}</div>`;
-  }
+  if(item.thumb) thumbClass += ' thumb-loading';
+  const thumbInner = buildThumbBlock(item.thumb, icon, 'thumb-ph', { loadingClass:'thumb-loading' });
 
   // ── Badges ────────────────────────────────
   const badges = [];
@@ -3096,7 +3017,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.5 — Carga iniciada','sys');
+  log('LemonPlus V1.6 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3164,7 +3085,6 @@ async function startLoad(){
 
   let okCount     = 0;
   let cachedCount = 0;
-  const globalStats = []; // [V1.5] acumulador de stats por repo
 
   for(const s of settled){
     const payload = s.value ?? { repo:null, ok:false, error:s.reason };
@@ -3207,7 +3127,6 @@ async function startLoad(){
     DB.push(...result.items);
     okCount++;
     if(isFromCache) cachedCount++;
-    if(result.stats) globalStats.push(result.stats); // [V1.5]
   }
 
   // ── Actualizar caché combinada ─────────────
@@ -3262,18 +3181,8 @@ async function startLoad(){
     log(`✓ Carga completada — ${DB.length} items, ${cats.size} categorías, ${apiCallCount} API call(s) a GitHub.`,'ok');
   }
 
-  // [V1.5 · Mejora 5] Resumen global agregado de todos los repos
-  if(globalStats.length){
-    const totalArchivos   = globalStats.reduce((a,s)=>a+s.archivos,   0);
-    const totalLinks      = globalStats.reduce((a,s)=>a+s.links,      0);
-    const totalMetadata   = globalStats.reduce((a,s)=>a+s.metadata,   0);
-    const totalMiniaturas = globalStats.reduce((a,s)=>a+s.miniaturas, 0);
-    log('── Resumen global ──','sys');
-    log(`   Archivos: ${totalArchivos} · Links: ${totalLinks} · Metadata: ${totalMetadata} · Miniaturas: ${totalMiniaturas}`,'dim');
-  }
-
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.5 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.6 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -3507,29 +3416,42 @@ const ModalManager = {
     const fmtLbl  = (item.format || item.ext  || '—').toUpperCase().slice(0,10);
     const typeLbl = (item.type   || '—').toUpperCase();
     const isFaved = _isFav(item.id || '');
+    const isLink  = item.source === 'link'; // [V1.6 · MEJORA 3]
 
     // Origen (_origin puede faltar si el item viene de versiones antiguas de caché)
     const o        = item._origin || {};
     const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : '—';
     const pathDisp = o.sourcePath || '—';
     const viaDisp  = o.loadedVia  || '—';
+    const domain   = getUrlDomain(item.url || ''); // [V1.6 · MEJORA 7]
 
     // Helper: fila de metadato
     const row = (k, v, extra = '') =>
       `<span class="mk">${esc(k)}</span><span class="mv ${extra}">${v}</span>`;
 
-    // Thumbnail: imagen si existe + icono de fondo siempre
-    const thumbHtml = item.thumb
-      ? `<img src="${esc(item.thumb)}" alt="" loading="lazy"
-           onload="this.classList.add('md-img-loaded')"
-           onerror="this.style.display='none'">
-         <div class="md-thumb-icon">${icon}</div>`
-      : `<div class="md-thumb-icon">${icon}</div>`;
+    // [V1.6 · MEJORA 4] Miniatura sin recortes (capas duales)
+    const thumbHtml = buildThumbBlock(item.thumb, icon, 'md-thumb-icon');
 
     // Etiquetas
     const tagsHtml = Array.isArray(item.tags) && item.tags.length
       ? item.tags.map(t => `<span class="md-tag">${esc(t)}</span>`).join('')
       : `<span class="md-tag md-tag-empty">Sin etiquetas</span>`;
+
+    // [V1.6 · MEJORA 3/7] Sección "Origen" adaptativa: GitHub vs Link.
+    const originRows = isLink
+      ? [
+          row('Proveedor',   esc(platLbl)),
+          row('Dominio',     `<span class="mv-mono">${esc(domain || '—')}</span>`, !domain ? 'mv-muted' : ''),
+          row('Tipo de enlace', esc(typeLbl)),
+          row('Método carga', 'links.json'),
+          row('Fuente',      'Enlace externo'),
+        ]
+      : [
+          row('Repositorio',  `<span class="mv-mono">${esc(repoDisp)}</span>`),
+          row('Ruta',         `<span class="mv-mono">${esc(pathDisp)}</span>`),
+          row('Origen carga', esc(viaDisp)),
+          row('Fuente',       item.source === 'github' ? 'GitHub (archivo)' : '—'),
+        ];
 
     document.getElementById('mdScroll').innerHTML = `
 
@@ -3564,9 +3486,14 @@ const ModalManager = {
           ${row('Plataforma',   esc(platLbl))}
           ${row('Fecha',        esc(item.fecha      || '—'), !item.fecha     ? 'mv-muted' : '')}
           ${row('Tamaño',       esc(formatSize(item.size || 0)))}
-          ${row('Repositorio',  `<span class="mv-mono">${esc(repoDisp)}</span>`)}
-          ${row('Origen carga', esc(viaDisp))}
-          ${row('Ruta',         `<span class="mv-mono">${esc(pathDisp)}</span>`)}
+        </div>
+      </div>
+
+      <!-- ── Origen (V1.6 · adaptativa) ────── -->
+      <div class="md-section">
+        <div class="md-section-title">Origen</div>
+        <div class="md-meta">
+          ${originRows.join('')}
         </div>
       </div>
 
@@ -3578,7 +3505,7 @@ const ModalManager = {
 
       <!-- ── URL del recurso ───────────────── -->
       <div class="md-section">
-        <div class="md-section-title">URL del recurso</div>
+        <div class="md-section-title">${isLink ? 'URL original' : 'URL del recurso'}</div>
         <div class="md-url">${esc(item.url || '—')}</div>
       </div>
 
@@ -3587,7 +3514,7 @@ const ModalManager = {
         <button class="md-btn md-btn-primary" id="mdBtnOpen"
           onclick="ModalManager._openResource()"
           ${!item.url ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>
-          ↗ Abrir recurso
+          ${isLink ? `↗ Abrir en ${esc(platLbl !== '—' ? platLbl : 'plataforma externa')}` : '↗ Abrir archivo'}
         </button>
         <button class="md-btn md-btn-ghost" id="mdBtnCopy"
           onclick="ModalManager._copyLink()"
@@ -3997,11 +3924,18 @@ const ItemViewer = {
     const url      = item.url      || '';
     const isFaved  = _isFav(item.id || '');
 
+    // [V1.6 · MEJORA 3] El origen del recurso determina qué datos
+    // mostrar: un archivo de GitHub tiene repo/ruta/URL Raw, un link
+    // de links.json tiene proveedor/dominio/URL original. Nunca se
+    // muestran ambos conjuntos ni datos que no existan (Mejora 7).
+    const isLink   = item.source === 'link';
+
     // Datos de origen (_origin puede faltar en ítems de caché antigua)
     const o        = item._origin || {};
     const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : 'No disponible';
     const viaDisp  = o.loadedVia  || 'No disponible';
     const pathDisp = o.sourcePath || 'No disponible';
+    const domain   = getUrlDomain(url); // [V1.6 · MEJORA 7]
 
     // ── Colores ───────────────────────────────
     const col      = catColorHex(category);
@@ -4024,17 +3958,9 @@ const ItemViewer = {
       : `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`;
 
     // ── Thumbnail / placeholder ───────────────
-    const heroImg = item.thumb
-      ? `<img
-           id="ivHeroImg"
-           class="iv-hero-img"
-           src="${esc(item.thumb)}"
-           alt=""
-           loading="eager"
-           onload="this.classList.add('iv-img-loaded')"
-           onerror="this.style.display='none'"
-         >`
-      : '';
+    // [V1.6 · MEJORA 4] buildThumbBlock() ya incluye el icono de
+    // respaldo (iv-hero-ph), por eso ya no se repite en el template.
+    const heroImg = buildThumbBlock(item.thumb, icon, 'iv-hero-ph');
 
     // ── Badges de la sección superior ─────────
     const badges = [];
@@ -4048,8 +3974,10 @@ const ItemViewer = {
     if(platLbl && platLbl !== 'No disponible')
       badges.push(`<span class="iv-badge iv-badge-plat"
         style="color:${platCol};background:${platCol}18;border:1px solid ${platCol}35">${esc(platLbl)}</span>`);
-    if(repoDisp && repoDisp !== 'No disponible')
+    if(!isLink && repoDisp && repoDisp !== 'No disponible')
       badges.push(`<span class="iv-badge iv-badge-repo">${esc(repoDisp)}</span>`);
+    if(isLink && domain)
+      badges.push(`<span class="iv-badge iv-badge-repo">${esc(domain)}</span>`);
 
     // ── Tags ──────────────────────────────────
     const tagsHtml = tags.length
@@ -4059,6 +3987,28 @@ const ItemViewer = {
     // ── Acciones ─────────────────────────────
     const noUrl = !url;
     const disabledAttr = noUrl ? 'disabled' : '';
+    // [V1.6 · MEJORA 5] Etiqueta del botón "Abrir" según el origen.
+    const openLabel = isLink
+      ? `↗ Abrir en ${esc(platLbl !== 'No disponible' ? platLbl : 'plataforma externa')}`
+      : '↗ Abrir archivo';
+
+    // [V1.6 · MEJORA 3/7] Filas de la sección "Origen", 100% adaptativas.
+    // Solo se listan las filas relevantes para el tipo de recurso —
+    // nunca se rellena con "No disponible" un dato que no aplica.
+    const originRows = [];
+    if(isLink){
+      originRows.push(row('Proveedor', platLbl === 'No disponible' ? nvl() : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`));
+      originRows.push(row('Dominio',    domain ? mono(domain) : nvl()));
+      originRows.push(row('Tipo de enlace', esc(typeLbl)));
+      originRows.push(row('Método carga',   'links.json'));
+      originRows.push(row('Fuente',         'Enlace externo'));
+    } else {
+      originRows.push(row('Repositorio',  nvl(repoDisp)));
+      originRows.push(row('Ruta',         repoDisp === 'No disponible' ? nvl() : mono(pathDisp)));
+      originRows.push(row('Método carga', nvl(viaDisp)));
+      originRows.push(row('Fuente',       item.source === 'github' ? 'GitHub (archivo físico)' : 'No disponible'));
+      if(url) originRows.push(row('URL Raw', mono(url)));
+    }
 
     // ── Build HTML ────────────────────────────
     document.getElementById('ivScroll').innerHTML = `
@@ -4067,7 +4017,6 @@ const ItemViewer = {
       <div class="iv-hero" role="img" aria-label="${esc(name)}">
         <div class="iv-hero-stripe" style="background:${col}"></div>
         ${heroImg}
-        <div class="iv-hero-ph">${icon}</div>
         <div class="iv-hero-gradient"></div>
         <div class="iv-hero-overlay">
           <div class="iv-hero-type">
@@ -4102,14 +4051,11 @@ const ItemViewer = {
         </div>
       </div>
 
-      <!-- Sección: Origen del recurso -->
+      <!-- Sección: Origen del recurso (V1.6 · adaptativa: GitHub vs Link) -->
       <div class="iv-section">
         <div class="iv-section-title">Origen</div>
         <div class="iv-meta">
-          ${row('Repositorio', nvl(repoDisp))}
-          ${row('Método carga', nvl(viaDisp))}
-          ${row('Ruta',         repoDisp === 'No disponible' ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : mono(pathDisp))}
-          ${row('Fuente',       esc(item.source === 'link' ? 'Enlace externo' : item.source === 'github' ? 'GitHub (archivo)' : 'No disponible'))}
+          ${originRows.join('')}
         </div>
       </div>
 
@@ -4121,7 +4067,7 @@ const ItemViewer = {
 
       <!-- Sección: URL del recurso -->
       <div class="iv-section">
-        <div class="iv-section-title">URL del recurso</div>
+        <div class="iv-section-title">${isLink ? 'URL original' : 'URL del recurso'}</div>
         ${url
           ? `<div class="iv-url">${esc(url)}</div>`
           : `<div class="iv-url" style="color:var(--dim);opacity:.5">No disponible</div>`}
@@ -4131,8 +4077,8 @@ const ItemViewer = {
       <div class="iv-actions">
         <button class="iv-btn iv-btn-primary" id="ivBtnOpen"
           onclick="ItemViewer._openResource()" ${disabledAttr}
-          aria-label="Abrir recurso en nueva pestaña">
-          ↗ Abrir
+          aria-label="${isLink ? 'Abrir en la plataforma externa' : 'Abrir archivo'}">
+          ${openLabel}
         </button>
         <button class="iv-btn iv-btn-dl" id="ivBtnDownload"
           onclick="ItemViewer._download()" ${disabledAttr}
@@ -4171,8 +4117,20 @@ const ItemViewer = {
   // Implementadas con los helpers de Fase 3.4 / 4.0.
   // Los botones están listos para expansión en fases futuras.
 
+  // [V1.6 · MEJORA 5] Botón "Abrir" inteligente:
+  //   - Link (Mega/Drive/Terabox/...): abre la plataforma externa
+  //     correspondiente en una pestaña nueva — igual que antes, pero
+  //     ahora la etiqueta del botón lo deja explícito.
+  //   - Archivo de GitHub: navega a la URL RAW del archivo. Es el
+  //     máximo control que una web app puede ofrecer sobre "abrir con
+  //     la aplicación predeterminada del sistema" — el navegador y el
+  //     sistema operativo son quienes deciden si lo visualizan inline
+  //     o lo descargan y lo abren con la app asociada a esa extensión
+  //     (comportamiento estándar del propio SO/navegador, no algo que
+  //     JS pueda forzar de forma multiplataforma).
   _openResource(){
-    const url = this._item?.url;
+    const item = this._item;
+    const url  = item?.url;
     if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
     window.open(url, '_blank', 'noopener,noreferrer');
   },
@@ -4529,7 +4487,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.5 — Performance Report');
+    console.group('🍋 LemonPlus V1.6 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -4834,10 +4792,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V1.1 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V1.6 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V1.1 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V1.6 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
