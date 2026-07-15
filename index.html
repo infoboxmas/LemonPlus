@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.6 Release</title>
+<title>LemonPlus V1.7 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -575,6 +575,17 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
   display:-webkit-box; -webkit-line-clamp:3;
   -webkit-box-orient:vertical; overflow:hidden;
 }
+/* [V1.7 · MEJORA 1] Caja de descripción con scroll interno (mismo
+   patrón que .iv-desc-box) para la sección "Descripción" del modal. */
+.md-desc-box{
+  font-size:.78rem; color:var(--muted); line-height:1.6;
+  white-space:pre-wrap; word-break:break-word;
+  max-height:140px; overflow-y:auto; padding-right:8px;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.md-desc-box::-webkit-scrollbar{ width:4px; }
+.md-desc-box::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
+.md-desc-empty{ opacity:.45; font-style:italic; }
 .md-hero-badges{ display:flex; gap:5px; flex-wrap:wrap; }
 
 /* ── MODAL SECTIONS ─────────────────────── */
@@ -582,6 +593,7 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
   padding:.9rem 1.4rem;
   border-top:1px solid var(--border);
 }
+.md-section-last{ padding-bottom:1.2rem; } /* [V1.7 · MEJORA 2] respiro final del scroll */
 .md-section-title{
   font-family:'Space Mono',monospace;
   font-size:.58rem; font-weight:700; letter-spacing:.5px;
@@ -627,6 +639,7 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 }
 
 /* ── MODAL ACTIONS ──────────────────────── */
+.md-actions-slot{ flex-shrink:0; } /* [V1.7 · MEJORA 2] */
 .md-actions{
   display:flex; gap:7px; flex-wrap:wrap;
   padding:1rem 1.4rem;
@@ -895,7 +908,8 @@ body.modal-open{ overflow:hidden; }
 /* ── CUERPO ─────────────────────────────── */
 .iv-body{ padding:0; }
 
-/* Descripción bajo el hero */
+/* Descripción bajo el hero (V1.1-V1.6, sin uso desde V1.7 — se deja
+   por compatibilidad, ver .iv-desc-wrap / .iv-desc-box más abajo) */
 .iv-desc{
   padding:.9rem 1.4rem .2rem;
   font-size:.82rem; color:var(--muted); line-height:1.6;
@@ -904,6 +918,26 @@ body.modal-open{ overflow:hidden; }
   border-bottom:1px solid rgba(30,39,56,.5);
   padding-bottom:.9rem;
 }
+
+/* [V1.7 · MEJORA 1] Descripción con scroll inteligente.
+   Bloque siempre visible ("Descripción" + texto o fallback).
+   Si el texto es largo, se desplaza DENTRO de su propia caja
+   (max-height + overflow-y:auto) sin hacer crecer el modal.
+   white-space:pre-wrap conserva los saltos de línea del texto
+   original sin necesidad de convertirlos a <br>. */
+.iv-desc-wrap{
+  padding:.85rem 1.4rem;
+  border-bottom:1px solid rgba(30,39,56,.5);
+}
+.iv-desc-box{
+  font-size:.82rem; color:var(--muted); line-height:1.6;
+  white-space:pre-wrap; word-break:break-word;
+  max-height:160px; overflow-y:auto; padding-right:8px;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.iv-desc-box::-webkit-scrollbar{ width:4px; }
+.iv-desc-box::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
+.iv-desc-empty{ opacity:.45; font-style:italic; }
 
 /* Badges rápidos */
 .iv-badges{
@@ -928,6 +962,7 @@ body.modal-open{ overflow:hidden; }
   border-bottom:1px solid rgba(30,39,56,.5);
 }
 .iv-section:last-of-type{ border-bottom:none; }
+.iv-section-last{ padding-bottom:1.2rem; } /* [V1.7 · MEJORA 2] respiro final del scroll */
 .iv-section-title{
   font-family:'Space Mono',monospace;
   font-size:.57rem; font-weight:700; letter-spacing:.5px;
@@ -972,12 +1007,16 @@ body.modal-open{ overflow:hidden; }
 }
 
 /* ── ACCIONES ───────────────────────────── */
+/* [V1.7 · MEJORA 2] .iv-actions-slot es un hermano de .iv-scroll
+   dentro de .iv-box (flex-column) — al ser flex-shrink:0 y quedar
+   FUERA del contenedor con scroll, la barra de botones siempre está
+   visible y fija, y el contenido nunca puede quedar oculto detrás. */
+.iv-actions-slot{ flex-shrink:0; }
 .iv-actions{
   display:flex; gap:7px; flex-wrap:wrap;
   padding:1rem 1.4rem;
   border-top:1px solid var(--border);
   background:rgba(6,8,16,.4);
-  position:sticky; bottom:0;
 }
 .iv-btn{
   font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
@@ -1227,6 +1266,64 @@ body.modal-open{ overflow:hidden; }
 
 /* ── SCROLL SUAVE GLOBAL ────────────────── */
 html{ scroll-behavior:smooth; }
+
+/* ══════════════════════════════════════════
+   V1.7 — MEJORA 5: DISEÑO 100% RESPONSIVE
+   ══════════════════════════════════════════
+   La app ya tenía buena cobertura responsive desde Fase 3/5 (grid,
+   sidebar, visor). Este bloque cierra los huecos restantes: header
+   en pantallas muy angostas, lista de repos, paginación, y un nivel
+   de ajuste específico para tablets (641–1024px) que antes saltaba
+   directo de escritorio a móvil. No cambia colores ni componentes,
+   solo su distribución/tamaño según el ancho disponible. */
+
+/* Tablet (641–1024px): más aire, tipografía y grid intermedios */
+@media(max-width:1024px) and (min-width:641px){
+  .main{ padding:1.5rem 1.1rem; }
+  .panel-body{ padding:1rem; }
+  .lib-main .lib-grid{ grid-template-columns:repeat(4,1fr); gap:12px; }
+}
+
+/* Teléfonos (≤640px) */
+@media(max-width:640px){
+  .main{ padding:1.25rem .85rem; gap:1rem; }
+  .panel-body{ padding:.9rem; }
+  .panel-head{ padding:.7rem .9rem; }
+  .summary-grid{ grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:8px; }
+  .stat-num{ font-size:1.05rem; }
+
+  /* Header: si no entra todo en una fila, se envuelve en dos */
+  header{ height:auto; min-height:56px; flex-wrap:wrap; padding:.6rem 1rem; row-gap:6px; }
+  .hdr-right{ flex-wrap:wrap; justify-content:flex-end; }
+  .hbtn{ font-size:.6rem; padding:5px 8px; }
+  .sync-badge{ font-size:.56rem; }
+
+  /* Lista de repositorios: permitir wrap sin recortar contenido */
+  .repo-row{ flex-wrap:wrap; row-gap:6px; }
+
+  /* Paginación: nunca debe desbordar horizontalmente */
+  .pagination-wrap{ flex-wrap:wrap; row-gap:6px; padding:.85rem .9rem; }
+
+  /* Toolbar de biblioteca: buscador ocupa toda la fila si hace falta */
+  .lib-toolbar{ padding:.7rem .9rem; }
+  .search-wrap{ max-width:none; }
+  .results-count{ margin-left:0; }
+
+  /* Chips de categoría/tipo: mismo alto táctil, algo más compactos */
+  .cats-wrap{ padding:.6rem .9rem; }
+  .cat-btn{ font-size:.58rem; padding:4px 9px; }
+
+  /* Grid de tarjetas: menos padding lateral en el contenedor */
+  .lib-grid-wrap{ padding:.9rem; }
+}
+
+/* Teléfonos muy angostos (≤380px) */
+@media(max-width:380px){
+  .logo{ font-size:.85rem; }
+  .logo-icon{ width:24px; height:24px; }
+  .hbtn{ font-size:.56rem; padding:4px 7px; }
+  .summary-grid{ grid-template-columns:repeat(2,1fr); }
+}
 </style>
 </head>
 <body>
@@ -1236,7 +1333,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.6</span>
+      <span class="logo-ver">V1.7</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1252,7 +1349,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.6 Release</span>
+      <span class="tag" id="tagPhase">V1.7 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1378,7 +1475,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.6 — RELEASE                          ║
+ * ║            LEMONPLUS V1.7 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1426,6 +1523,23 @@ html{ scroll-behavior:smooth; }
  * ║           · [MEJORA 8] Consola: amarillo real en advertencias ║
  * ║           · 100% compatible con manifest.json / metadata.json ║
  * ║             / links.json / LemonPlus V1.1                     ║
+ * ║  V1.7     · [MEJORA 1] Descripción del visor/modal con scroll ║
+ * ║             interno propio, fallback y saltos de línea        ║
+ * ║             preservados — nunca hace crecer el modal          ║
+ * ║           · [MEJORA 2] #ivActions / #mdActionsSlot: la barra  ║
+ * ║             de botones sale del área con scroll (ya no es     ║
+ * ║             sticky) — contenido nunca queda oculto detrás     ║
+ * ║           · [MEJORA 3] smartOpenResource(): "Abrir" distingue ║
+ * ║             formatos previsualizables (imagen/audio/video/PDF)║
+ * ║             de los que requieren descarga + app externa       ║
+ * ║           · [MEJORA 4] _system/links.json global + alias      ║
+ * ║             titulo/etiquetas + override manual de "plataforma"║
+ * ║             + YouTube/GitLab/Archive.org como plataformas     ║
+ * ║           · [MEJORA 5] Refuerzo responsive: header, lista de  ║
+ * ║             repos, paginación y nivel de ajuste para tablets  ║
+ * ║             (641–1024px), además del grid/sidebar/visor ya    ║
+ * ║             responsive desde Fase 3/5                         ║
+ * ║           · 100% compatible con LemonPlus V1.1 – V1.6         ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1440,7 +1554,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.6-release',
+  version:          '1.7-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1551,7 +1665,8 @@ const TYPE_COLORS = {
 const PLAT_COLORS = {
   github:'#34d399',  mega:'#f87171',    drive:'#60a5fa',
   mediafire:'#fb923c',dropbox:'#93c5fd', onedrive:'#38bdf8',
-  terabox:'#a78bfa', ext:'#5a6a85',
+  terabox:'#a78bfa', archive:'#4ade80', youtube:'#f87171',
+  gitlab:'#fb923c',  ext:'#5a6a85', // [V1.7 · MEJORA 4]
 };
 
 // ══════════════════════════════════════════════
@@ -1590,23 +1705,146 @@ function detectType(name='', url=''){
   return { type, ext: ext ? ext.toUpperCase() : '', raw: ext };
 }
 
-// ── PLATFORM DETECTION (de LemonVault, sin cambios) ──
+// ══════════════════════════════════════════════
+//   V1.7 — MEJORA 3: BOTÓN "ABRIR ARCHIVO" INTELIGENTE
+// ══════════════════════════════════════════════
+//   Una web app corriendo en el navegador no puede invocar el
+//   selector "Abrir con…" del sistema operativo de forma forzada y
+//   multiplataforma — esa es una limitación real del sandbox del
+//   navegador, no algo que se pueda simular sin mentir sobre el
+//   resultado. Lo que SÍ se puede hacer, y es lo que distingue a
+//   "Abrir" de "Descargar":
+//
+//   • Formatos que el navegador sabe previsualizar de forma nativa
+//     (imágenes, PDF, audio, video): se abren EN LÍNEA en una pestaña
+//     nueva — el navegador actúa como el "visor" (comportamiento
+//     equivalente a abrir con la app predeterminada del sistema para
+//     ese tipo de archivo).
+//   • Formatos que ningún navegador puede renderizar (DOCX, XLSX,
+//     PPTX, ZIP/RAR, PSD, AI, APK, MCPACK/MCWORLD, EXE, ISO…): el
+//     navegador los descargaría de todas formas al "abrirlos" — por
+//     eso, en este caso, "Abrir" INICIA la descarga de forma explícita
+//     y avisa al usuario que debe abrir el archivo descargado con la
+//     aplicación instalada en su equipo (Word, Excel, Photoshop,
+//     Illustrator, el gestor de paquetes de Android, Minecraft…),
+//     que es exactamente cómo el propio sistema operativo resuelve
+//     "abrir con la app predeterminada" para esos formatos.
+//
+//   Esto hace que "Abrir" y "Descargar" NO sean la misma función:
+//   distinta lógica de decisión, distinto mensaje al usuario, y solo
+//   coinciden en el resultado técnico para los formatos que de por sí
+//   no se pueden previsualizar en un navegador.
+const OPEN_PREVIEWABLE_EXT = new Set([
+  'pdf', 'jpg','jpeg','png','webp','gif','bmp','svg','avif','heic','heif',
+  'mp4','webm','ogv','mov', 'mp3','wav','ogg','flac','m4a','opus',
+]);
+
+// Sugerencia de "app esperada" para el toast de formatos no
+// previsualizables — puramente informativo (Mejora 3, ejemplos dados
+// por la especificación: PDF, DOC/DOCX, XLS/XLSX, ZIP/RAR, PSD, AI,
+// APK, MCPACK/MCWORLD, MP4, MP3, JPG/PNG ya cubiertos arriba).
+const OPEN_APP_HINTS = {
+  doc:'Word', docx:'Word', xls:'Excel', xlsx:'Excel', ppt:'PowerPoint', pptx:'PowerPoint',
+  zip:'el gestor de archivos', rar:'el gestor de archivos', '7z':'el gestor de archivos',
+  psd:'Photoshop', ai:'Illustrator',
+  apk:'el instalador de Android', xapk:'el instalador de Android',
+  mcpack:'Minecraft', mcworld:'Minecraft', mcaddon:'Minecraft',
+  mctemplate:'Minecraft', mcstructure:'Minecraft',
+  exe:'el sistema', msi:'el sistema', dmg:'el sistema', iso:'el sistema',
+};
+
+// Helper compartido por ItemViewer y ModalManager.
+function smartOpenResource(item, download){
+  const url = item?.url;
+  if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
+
+  const ext = (item.ext || '').toLowerCase();
+
+  if(item.source === 'link'){
+    // Un link externo se abre siempre en la plataforma correspondiente.
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  if(OPEN_PREVIEWABLE_EXT.has(ext)){
+    // El navegador puede mostrarlo directamente — equivalente a
+    // "abrir con la app predeterminada" para este tipo de archivo.
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  // No se puede previsualizar en el navegador: se descarga para que
+  // el usuario lo abra con la aplicación instalada en su equipo.
+  const appHint = OPEN_APP_HINTS[ext];
+  ToastManager.info(appHint
+    ? `Este formato se abre con ${appHint}. Descargando para abrirlo…`
+    : 'Este formato no se puede previsualizar aquí. Descargando para abrirlo con la aplicación instalada…');
+  download();
+}
+
+// ── PLATFORM DETECTION (de LemonVault, ampliado en V1.7) ──
 const PLAT_RULES = [
   { test: u => /raw\.githubusercontent\.com|github\.com/.test(u),  key:'github'   },
+  { test: u => /gitlab\.com/.test(u),                               key:'gitlab'   }, // [V1.7]
   { test: u => /mega\.nz|mega\.co\.nz/.test(u),                    key:'mega'     },
   { test: u => /terabox\.com|teraboxapp\.com/.test(u),              key:'terabox'  },
   { test: u => /drive\.google\.com|docs\.google\.com/.test(u),      key:'drive'    },
   { test: u => /mediafire\.com/.test(u),                            key:'mediafire'},
   { test: u => /dropbox\.com/.test(u),                              key:'dropbox'  },
   { test: u => /onedrive\.live\.com|1drv\.ms/.test(u),              key:'onedrive' },
+  { test: u => /archive\.org/.test(u),                              key:'archive'  }, // [V1.7]
+  { test: u => /youtube\.com|youtu\.be/.test(u),                    key:'youtube'  }, // [V1.7]
 ];
 const PLAT_CFG = {
-  github:'GitHub', mega:'MEGA', terabox:'Terabox', drive:'Drive',
-  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive', ext:'Externo',
+  github:'GitHub', gitlab:'GitLab', mega:'MEGA', terabox:'Terabox', drive:'Drive',
+  mediafire:'MediaFire', dropbox:'Dropbox', onedrive:'OneDrive',
+  archive:'Archive.org', youtube:'YouTube', ext:'Externo', // [V1.7]
 };
 function detectPlatform(url=''){
   for(const r of PLAT_RULES) if(r.test(url)) return r.key;
   return 'ext';
+}
+
+// ══════════════════════════════════════════════
+//   V1.7 — MEJORA 4: links.json — override manual de plataforma
+//   y alias de campos (título/nombre, etiquetas/tags)
+// ══════════════════════════════════════════════
+//   Un recurso de links.json puede declarar "plataforma" de forma
+//   explícita (ej. "Mega", "Google Drive", "Archive.org", "YouTube",
+//   "GitLab"...) en lugar de depender solo de detectPlatform(url).
+//   Si el valor no es reconocido, se cae a la detección automática.
+const PLAT_ALIASES = {
+  mega:'mega',
+  drive:'drive', googledrive:'drive', 'google drive':'drive', gdrive:'drive',
+  terabox:'terabox',
+  mediafire:'mediafire',
+  onedrive:'onedrive', 'one drive':'onedrive',
+  dropbox:'dropbox',
+  archive:'archive', archiveorg:'archive', 'archive.org':'archive',
+  github:'github', 'github raw':'github',
+  gitlab:'gitlab',
+  youtube:'youtube',
+};
+function resolvePlatform(manual, url){
+  if(manual){
+    const key = PLAT_ALIASES[String(manual).trim().toLowerCase()];
+    if(key) return key;
+  }
+  return detectPlatform(url || '');
+}
+
+// El objetivo original (LemonVault/V1.1-V1.6) usaba "nombre" y "tags".
+// Esta especificación pide soportar también "titulo" y "etiquetas".
+// Ambos son válidos; "titulo" tiene prioridad si el elemento define
+// los dos por error.
+function pickLinkName(link){
+  return (link.titulo && String(link.titulo).trim()) ||
+         (link.nombre && String(link.nombre).trim()) || '';
+}
+function pickLinkTags(link){
+  if(Array.isArray(link.etiquetas)) return link.etiquetas;
+  if(Array.isArray(link.tags))      return link.tags;
+  return [];
 }
 
 // ── SISTEMA DE COLOR DETERMINISTA ────────────
@@ -2005,8 +2243,10 @@ function validateManifest(data){
   let linkIssues = 0;
   if(hasLinks){
     data.links.forEach(link => {
-      if(typeof link.nombre !== 'string' || !link.nombre.trim() ||
-         typeof link.url !== 'string'    || !link.url.trim())
+      // [V1.7] acepta "titulo" como alias de "nombre"
+      const hasName = (typeof link.titulo === 'string' && link.titulo.trim()) ||
+                       (typeof link.nombre === 'string' && link.nombre.trim());
+      if(!hasName || typeof link.url !== 'string' || !link.url.trim())
         linkIssues++;
     });
   }
@@ -2067,18 +2307,19 @@ function buildItemsFromManifest(data, ctx){
 
   if(Array.isArray(data.links)){
     for(const link of data.links){
-      if(!link.nombre?.trim() || !link.url?.trim()) continue;
+      const linkName = pickLinkName(link); // [V1.7] titulo || nombre
+      if(!linkName.trim() || !link.url?.trim()) continue;
       const cat   = (link.categoria || link.category || 'enlaces').trim();
       const sub   = (link.subcategoria || link.sub || '').trim();
-      const plat  = detectPlatform(link.url);
-      const tinfo = detectType(link.nombre, link.url);
+      const plat  = resolvePlatform(link.plataforma, link.url); // [V1.7]
+      const tinfo = detectType(linkName, link.url);
       const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
       const thumb = resolveThumb(link.thumbnail, ctx); // [V1.6 · MEJORA 1]
 
       items.push({
         id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
         source:   'link',
-        name:     link.nombre,
+        name:     linkName,
         category: cat,
         sub,
         desc:     link.descripcion   || '',
@@ -2089,7 +2330,7 @@ function buildItemsFromManifest(data, ctx){
         type:     ftype,
         ext:      tinfo.raw,
         size:     0,
-        tags:     Array.isArray(link.tags) ? link.tags : [],
+        tags:     pickLinkTags(link), // [V1.7] etiquetas || tags
         fecha:    link.fecha         || null,
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:'manifest.json', loadedVia, fetchedAt },
@@ -2161,6 +2402,10 @@ function parseTreeStructure(tree){
 
   // links.json en raíz (global, compatible con LemonVault)
   linksPaths.add('links.json');
+  // [V1.7 · MEJORA 4] _system/links.json — biblioteca global de enlaces.
+  // Se agrega de forma incondicional porque "_system/" es una ruta
+  // reservada y el loop de arriba la salta (isReserved).
+  linksPaths.add('_system/links.json');
 
   return { cats:[...cats], subMap, fileMap, metaPaths, linksPaths };
 }
@@ -2212,7 +2457,7 @@ async function loadFromTree(repo, tree){
     // Links de la categoría
     if(Array.isArray(catLinks)){
       for(const l of catLinks){
-        if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+        if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
 
@@ -2228,7 +2473,7 @@ async function loadFromTree(repo, tree){
       }
       if(Array.isArray(subLinks)){
         for(const l of subLinks){
-          if(l.nombre && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
+          if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
         }
       }
     }
@@ -2238,8 +2483,21 @@ async function loadFromTree(repo, tree){
   const rootLinks = linksByPath['links.json'];
   if(Array.isArray(rootLinks)){
     for(const l of rootLinks){
-      if(l.nombre && l.url && l.categoria){
-        items.push(buildLinkItem(l, l.categoria, l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      // [V1.7 · MEJORA 4] si no declara categoría, cae en "enlaces"
+      // en lugar de descartarse (mayor compatibilidad).
+      if(pickLinkName(l) && l.url){
+        items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      }
+    }
+  }
+
+  // 4. [V1.7 · MEJORA 4] _system/links.json — biblioteca global de
+  // enlaces, independiente de cualquier carpeta de categoría.
+  const systemLinks = linksByPath['_system/links.json'];
+  if(Array.isArray(systemLinks)){
+    for(const l of systemLinks){
+      if(pickLinkName(l) && l.url){
+        items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
       }
     }
   }
@@ -2280,14 +2538,15 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
 }
 
 function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
-  const plat  = detectPlatform(link.url||'');
-  const tinfo = detectType(link.nombre||'', link.url||'');
+  const name  = pickLinkName(link); // [V1.7] titulo || nombre
+  const plat  = resolvePlatform(link.plataforma, link.url||''); // [V1.7] override manual
+  const tinfo = detectType(name||'', link.url||'');
   const ftype = tinfo.type === 'unknown' ? 'link' : tinfo.type;
   const thumb = resolveThumb(link.thumbnail, ctx); // [V1.6 · MEJORA 1]
   return {
     id:       `${ctx.owner}/${ctx.repo}::lk::${cat}::${sub}::${encodeURIComponent(link.url)}`,
     source:   'link',
-    name:     link.nombre,
+    name,
     category: cat,
     sub,
     desc:     link.descripcion  || '',
@@ -2298,7 +2557,7 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
     type:     ftype,
     ext:      tinfo.raw,
     size:     0,
-    tags:     Array.isArray(link.tags) ? link.tags : [],
+    tags:     pickLinkTags(link), // [V1.7] etiquetas || tags
     fecha:    link.fecha        || null,
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:'links.json', loadedVia, fetchedAt },
@@ -2373,7 +2632,8 @@ async function loadRepo(repo){
   const hasCategories = tree.some(e => e.type==='tree' && !e.path.includes('/') && !isReserved(e.path));
   // [V1.6 · MEJORA 2] Una biblioteca compuesta únicamente por enlaces
   // (links.json en la raíz, sin carpetas de categoría) también es válida.
-  const hasRootLinks  = tree.some(e => e.type==='blob' && e.path==='links.json');
+  const hasRootLinks  = tree.some(e => e.type==='blob' &&
+    (e.path==='links.json' || e.path==='_system/links.json')); // [V1.7]
 
   if(!hasManifest && !hasCategories && !hasRootLinks){
     return { items:[], source:'invalid', etag, fromCache:false,
@@ -3017,7 +3277,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.6 — Carga iniciada','sys');
+  log('LemonPlus V1.7 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3182,7 +3442,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.6 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.7 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -3453,6 +3713,13 @@ const ModalManager = {
           row('Fuente',       item.source === 'github' ? 'GitHub (archivo)' : '—'),
         ];
 
+    // [V1.7 · MEJORA 1] Descripción con scroll inteligente (mismo
+    // patrón que ItemViewer): siempre visible, con fallback y caja
+    // con scroll propio si el texto es largo.
+    const descHtml = item.desc
+      ? esc(item.desc)
+      : `<span class="md-desc-empty">Sin descripción disponible.</span>`;
+
     document.getElementById('mdScroll').innerHTML = `
 
       <!-- ── Hero ──────────────────────────── -->
@@ -3460,7 +3727,6 @@ const ModalManager = {
         <div class="md-thumb">${thumbHtml}</div>
         <div class="md-hero-body">
           <div class="md-title" id="mdTitle">${esc(item.name || 'Sin nombre')}</div>
-          ${item.desc ? `<div class="md-desc">${esc(item.desc)}</div>` : ''}
           <div class="md-hero-badges">
             <span class="cbadge"
               style="color:${col};background:${col}18;border:1px solid ${col}35">
@@ -3473,6 +3739,12 @@ const ModalManager = {
             ${platLbl !== '—' ? `<span class="cbadge" style="color:${platCol};background:${platCol}18">${esc(platLbl)}</span>` : ''}
           </div>
         </div>
+      </div>
+
+      <!-- ── Descripción (V1.7 · MEJORA 1) ──── -->
+      <div class="md-section">
+        <div class="md-section-title">Descripción</div>
+        <div class="md-desc-box">${descHtml}</div>
       </div>
 
       <!-- ── Detalles ──────────────────────── -->
@@ -3504,12 +3776,13 @@ const ModalManager = {
       </div>
 
       <!-- ── URL del recurso ───────────────── -->
-      <div class="md-section">
+      <div class="md-section md-section-last">
         <div class="md-section-title">${isLink ? 'URL original' : 'URL del recurso'}</div>
         <div class="md-url">${esc(item.url || '—')}</div>
-      </div>
+      </div>`;
 
-      <!-- ── Acciones ──────────────────────── -->
+    // [V1.7 · MEJORA 2] Acciones — footer fijo, fuera del scroll
+    document.getElementById('mdActionsSlot').innerHTML = `
       <div class="md-actions">
         <button class="md-btn md-btn-primary" id="mdBtnOpen"
           onclick="ModalManager._openResource()"
@@ -3548,10 +3821,10 @@ const ModalManager = {
   },
 
   // ── Acciones ─────────────────────────────
+  // [V1.7 · MEJORA 3] Ver smartOpenResource() junto a TYPE_MAP.
   _openResource(){
-    const url = this._item?.url;
-    if(!url){ ToastManager.warn('Este elemento no tiene URL disponible.'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const item = this._item;
+    smartOpenResource(item, () => this._download());
   },
 
   async _copyLink(){
@@ -3962,6 +4235,15 @@ const ItemViewer = {
     // respaldo (iv-hero-ph), por eso ya no se repite en el template.
     const heroImg = buildThumbBlock(item.thumb, icon, 'iv-hero-ph');
 
+    // [V1.7 · MEJORA 1] Descripción con scroll inteligente:
+    // siempre se muestra el bloque "Descripción" (con fallback si no
+    // hay texto), y si el contenido es largo se desplaza dentro de su
+    // propia caja — nunca hace crecer el modal. Los saltos de línea
+    // se preservan vía CSS (white-space:pre-wrap), no con <br> manual.
+    const descHtml = desc
+      ? esc(desc)
+      : `<span class="iv-desc-empty">Sin descripción disponible.</span>`;
+
     // ── Badges de la sección superior ─────────
     const badges = [];
     if(category)
@@ -4011,6 +4293,11 @@ const ItemViewer = {
     }
 
     // ── Build HTML ────────────────────────────
+    // [V1.7 · MEJORA 2] El contenido va SOLO a #ivScroll (área con
+    // scroll). Los botones van a #ivActions, que es un hermano FUERA
+    // de #ivScroll — así el scroll nunca puede esconder contenido
+    // detrás de la barra de botones, y los botones quedan siempre
+    // visibles y fijos (ya no dependen de position:sticky).
     document.getElementById('ivScroll').innerHTML = `
 
       <!-- Hero con imagen / placeholder -->
@@ -4027,8 +4314,11 @@ const ItemViewer = {
         </div>
       </div>
 
-      <!-- Descripción (si existe) -->
-      ${desc ? `<div class="iv-desc">${esc(desc)}</div>` : ''}
+      <!-- Descripción (V1.7 · MEJORA 1: siempre visible, con scroll propio) -->
+      <div class="iv-desc-wrap">
+        <div class="iv-section-title">Descripción</div>
+        <div class="iv-desc-box">${descHtml}</div>
+      </div>
 
       <!-- Badges resumen -->
       <div class="iv-badges">${badges.join('')}</div>
@@ -4066,14 +4356,15 @@ const ItemViewer = {
       </div>
 
       <!-- Sección: URL del recurso -->
-      <div class="iv-section">
+      <div class="iv-section iv-section-last">
         <div class="iv-section-title">${isLink ? 'URL original' : 'URL del recurso'}</div>
         ${url
           ? `<div class="iv-url">${esc(url)}</div>`
           : `<div class="iv-url" style="color:var(--dim);opacity:.5">No disponible</div>`}
-      </div>
+      </div>`;
 
-      <!-- Acciones -->
+    // [V1.7 · MEJORA 2] Barra de acciones — footer fijo, fuera del scroll
+    document.getElementById('ivActions').innerHTML = `
       <div class="iv-actions">
         <button class="iv-btn iv-btn-primary" id="ivBtnOpen"
           onclick="ItemViewer._openResource()" ${disabledAttr}
@@ -4117,22 +4408,12 @@ const ItemViewer = {
   // Implementadas con los helpers de Fase 3.4 / 4.0.
   // Los botones están listos para expansión en fases futuras.
 
-  // [V1.6 · MEJORA 5] Botón "Abrir" inteligente:
-  //   - Link (Mega/Drive/Terabox/...): abre la plataforma externa
-  //     correspondiente en una pestaña nueva — igual que antes, pero
-  //     ahora la etiqueta del botón lo deja explícito.
-  //   - Archivo de GitHub: navega a la URL RAW del archivo. Es el
-  //     máximo control que una web app puede ofrecer sobre "abrir con
-  //     la aplicación predeterminada del sistema" — el navegador y el
-  //     sistema operativo son quienes deciden si lo visualizan inline
-  //     o lo descargan y lo abren con la app asociada a esa extensión
-  //     (comportamiento estándar del propio SO/navegador, no algo que
-  //     JS pueda forzar de forma multiplataforma).
+  // [V1.7 · MEJORA 3] Botón "Abrir" inteligente — ver smartOpenResource()
+  // (definida junto a TYPE_MAP) para la explicación completa de la
+  // lógica y sus límites reales dentro de un navegador.
   _openResource(){
     const item = this._item;
-    const url  = item?.url;
-    if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    smartOpenResource(item, () => this._download());
   },
 
   async _copyLink(){
@@ -4487,7 +4768,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.6 — Performance Report');
+    console.group('🍋 LemonPlus V1.7 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -4792,10 +5073,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V1.6 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V1.7 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V1.6 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V1.7 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
@@ -4857,6 +5138,9 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
     >✕</button>
     <!-- Contenido generado por ItemViewer.renderItemViewer() -->
     <div class="iv-scroll" id="ivScroll" tabindex="-1"></div>
+    <!-- [V1.7 · MEJORA 2] Barra de acciones fija, FUERA del área con
+         scroll — así el contenido nunca queda oculto detrás de ella. -->
+    <div class="iv-actions-slot" id="ivActions"></div>
   </div>
 </div>
 
@@ -4882,6 +5166,8 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
 
     <!-- Scroll container (contenido generado por ModalManager._populate) -->
     <div class="modal-scroll" id="mdScroll" tabindex="-1"></div>
+    <!-- [V1.7 · MEJORA 2] Acciones fijas, fuera del área con scroll -->
+    <div class="md-actions-slot" id="mdActionsSlot"></div>
   </div>
 </div>
 
