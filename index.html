@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.7 Release</title>
+<title>LemonPlus V1.8 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -1333,7 +1333,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.7</span>
+      <span class="logo-ver">V1.8</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1349,7 +1349,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.7 Release</span>
+      <span class="tag" id="tagPhase">V1.8 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1475,7 +1475,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.7 — RELEASE                          ║
+ * ║            LEMONPLUS V1.8 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1540,6 +1540,25 @@ html{ scroll-behavior:smooth; }
  * ║             (641–1024px), además del grid/sidebar/visor ya    ║
  * ║             responsive desde Fase 3/5                         ║
  * ║           · 100% compatible con LemonPlus V1.1 – V1.6         ║
+ * ║  V1.8     CORRECCIÓN: _system/links.json nunca se cargaba.    ║
+ * ║           · Bug real #1: Array.isArray(raw) descartaba en     ║
+ * ║             silencio el formato mapa ({"id":{...}}), que es   ║
+ * ║             el formato real en uso — normalizeLinksList()     ║
+ * ║             ahora acepta array Y mapa por igual               ║
+ * ║           · Bug real #2: con caché localStorage válida (TTL   ║
+ * ║             30 min) loadRepo() no hace NINGÚN fetch — de ahí  ║
+ * ║             que DevTools nunca mostrara la petición. Se       ║
+ * ║             sube cacheSchemaVer (1→2) para forzar una recarga ║
+ * ║             real en todos los repos ya cacheados              ║
+ * ║           · pickLinkName() cae a la clave del mapa si falta   ║
+ * ║             "titulo"/"nombre" (_linkKey)                      ║
+ * ║           · dedupeItems() — evita elementos repetidos al      ║
+ * ║             combinar archivos físicos + enlaces               ║
+ * ║           · Logs explícitos: buscando / encontrado / cargado  ║
+ * ║             + conteo de enlaces indexados, o aviso claro si   ║
+ * ║             no existe (sigue solo con metadata.json)          ║
+ * ║           · Sin cambios de diseño, interfaz, botón "Abrir" ni ║
+ * ║             en el funcionamiento de metadata.json             ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1554,7 +1573,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.7-release',
+  version:          '1.8-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1562,7 +1581,7 @@ const LP = {
   cachePrefix:      'lp10_cache_',
   cacheKeyFavs:     'lp10_favs',
   cacheKeyCombined: 'lp10_combined',
-  cacheSchemaVer:   1,
+  cacheSchemaVer:   2, // [V1.8] bump: fuerza recarga real (corrige bug de links.json nunca solicitado por caché stale)
   retryDelay:       2000,
   repoLoadDelay:    200,
 };
@@ -1836,14 +1855,44 @@ function resolvePlatform(manual, url){
 // El objetivo original (LemonVault/V1.1-V1.6) usaba "nombre" y "tags".
 // Esta especificación pide soportar también "titulo" y "etiquetas".
 // Ambos son válidos; "titulo" tiene prioridad si el elemento define
-// los dos por error.
+// los dos por error. [V1.8] Si tampoco hay "titulo"/"nombre", se cae
+// a la clave del mapa (_linkKey, inyectada por normalizeLinksList).
 function pickLinkName(link){
   return (link.titulo && String(link.titulo).trim()) ||
-         (link.nombre && String(link.nombre).trim()) || '';
+         (link.nombre && String(link.nombre).trim()) ||
+         (link._linkKey ? cap(String(link._linkKey).replace(/[-_]+/g,' ').trim()) : '');
 }
 function pickLinkTags(link){
   if(Array.isArray(link.etiquetas)) return link.etiquetas;
   if(Array.isArray(link.tags))      return link.tags;
+  return [];
+}
+
+// ══════════════════════════════════════════════
+//   V1.8 — CORRECCIÓN: FORMATO DE links.json
+// ══════════════════════════════════════════════
+//   Bug real de V1.7: la carga de _system/links.json (y de cualquier
+//   links.json) asumía SIEMPRE un array (`Array.isArray(raw)`). Pero
+//   el formato documentado y en uso real es un MAPA por id, igual que
+//   metadata.json:
+//     { "The-Predator": { "titulo":"...", "url":"...", ... } }
+//   Como `Array.isArray({...})` es false, el bloque completo se
+//   saltaba en silencio — el fetch podía incluso ejecutarse
+//   correctamente y aun así no aparecer ni un solo enlace.
+//
+//   normalizeLinksList() acepta AMBOS formatos y siempre devuelve un
+//   array de entradas, inyectando `_linkKey` (la clave del mapa) en
+//   cada una para poder usarla como respaldo de título si hiciera
+//   falta. No rompe el formato array (LemonVault clásico): un array
+//   se devuelve tal cual.
+function normalizeLinksList(raw){
+  if(!raw) return [];
+  if(Array.isArray(raw)) return raw;
+  if(typeof raw === 'object'){
+    return Object.entries(raw)
+      .filter(([, val]) => val && typeof val === 'object')
+      .map(([key, val]) => ({ ...val, _linkKey: key }));
+  }
   return [];
 }
 
@@ -1871,6 +1920,27 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>
 function cap(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):''; }
 function repoId(o,r){ return `${o}_${r}`.toLowerCase().replace(/[^a-z0-9_]/g,'_'); }
 function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ══════════════════════════════════════════════
+//   V1.8 — NO DUPLICAR ELEMENTOS
+// ══════════════════════════════════════════════
+//   Un mismo recurso podría quedar declarado dos veces (p.ej. en
+//   links.json de categoría Y en _system/links.json con la misma
+//   categoría/URL), generando el mismo id. dedupeItems() conserva
+//   solo la primera aparición, sin alterar el orden ni tocar el
+//   resto del pipeline (aplica por igual a archivos físicos y links).
+function dedupeItems(items){
+  const seen = new Set();
+  const out  = [];
+  let dups   = 0;
+  for(const it of items){
+    if(seen.has(it.id)){ dups++; continue; }
+    seen.add(it.id);
+    out.push(it);
+  }
+  if(dups > 0) out._dupCount = dups;
+  return out;
+}
 
 // [V1.6 · MEJORA 7] Dominio de una URL — usado en la sección "Origen"
 // del visor cuando el recurso proviene de links.json.
@@ -2446,7 +2516,7 @@ async function loadFromTree(repo, tree){
   // 2. Construir items por categoría
   for(const cat of struct.cats){
     const catMeta  = metaByPath[`${cat}/metadata.json`] || {};
-    const catLinks = linksByPath[`${cat}/links.json`]   || null;
+    const catLinks = normalizeLinksList(linksByPath[`${cat}/links.json`]); // [V1.8]
     const catFiles = struct.fileMap[cat]                 || [];
 
     // Archivos directos en la categoría
@@ -2455,51 +2525,63 @@ async function loadFromTree(repo, tree){
     }
 
     // Links de la categoría
-    if(Array.isArray(catLinks)){
-      for(const l of catLinks){
-        if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
-      }
+    for(const l of catLinks){
+      if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
     }
 
     // Subcategorías
     const subs = struct.subMap[cat] ? [...struct.subMap[cat]] : [];
     for(const sub of subs){
       const subMeta  = metaByPath[`${cat}/${sub}/metadata.json`] || {};
-      const subLinks = linksByPath[`${cat}/${sub}/links.json`]   || null;
+      const subLinks = normalizeLinksList(linksByPath[`${cat}/${sub}/links.json`]); // [V1.8]
       const subFiles = struct.fileMap[`${cat}/${sub}`]           || [];
 
       for(const f of subFiles){
         items.push(buildGHItem(f, cat, sub, subMeta, ctx, loadedVia, fetchedAt));
       }
-      if(Array.isArray(subLinks)){
-        for(const l of subLinks){
-          if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
-        }
+      for(const l of subLinks){
+        if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
       }
     }
   }
 
   // 3. links.json en raíz del repo (global, igual que LemonVault)
-  const rootLinks = linksByPath['links.json'];
-  if(Array.isArray(rootLinks)){
+  // [V1.8] normalizeLinksList() acepta array O mapa por id.
+  const rootLinks = normalizeLinksList(linksByPath['links.json']);
+  if(rootLinks.length){
+    let rootCount = 0;
     for(const l of rootLinks){
       // [V1.7 · MEJORA 4] si no declara categoría, cae en "enlaces"
       // en lugar de descartarse (mayor compatibilidad).
       if(pickLinkName(l) && l.url){
         items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
+        rootCount++;
       }
     }
+    log(`  ✓ ${ctx.owner}/${ctx.repo}: links.json (raíz) cargado — ${rootCount} enlace(s) indexado(s).`,'ok');
   }
 
-  // 4. [V1.7 · MEJORA 4] _system/links.json — biblioteca global de
+  // 4. [V1.8 · CORRECCIÓN] _system/links.json — biblioteca global de
   // enlaces, independiente de cualquier carpeta de categoría.
-  const systemLinks = linksByPath['_system/links.json'];
-  if(Array.isArray(systemLinks)){
+  // Logs explícitos solicitados para poder verificar en consola que
+  // el fetch realmente se ejecutó y qué encontró.
+  log(`  🔎 ${ctx.owner}/${ctx.repo}: buscando _system/links.json…`,'');
+  const systemLinksRaw = linksByPath['_system/links.json'];
+  if(systemLinksRaw){
+    log(`  ✓ ${ctx.owner}/${ctx.repo}: _system/links.json encontrado.`,'ok');
+    // [V1.8] normalizeLinksList() acepta formato mapa (id → objeto)
+    // además del array clásico — este es el bug real de V1.7.
+    const systemLinks = normalizeLinksList(systemLinksRaw);
+    let systemCount = 0;
     for(const l of systemLinks){
       if(pickLinkName(l) && l.url){
         items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
+        systemCount++;
       }
     }
+    log(`  ✓ ${ctx.owner}/${ctx.repo}: links.json cargado correctamente — ${systemCount} enlace(s) externo(s) indexado(s).`,'ok');
+  } else {
+    log(`  ℹ ${ctx.owner}/${ctx.repo}: links.json no encontrado. Continuando únicamente con metadata.json.`,'dim');
   }
 
   return items;
@@ -2667,6 +2749,12 @@ async function loadRepo(repo){
   if(items === null){
     log(`  🌳 ${repo.owner}/${repo.repo}: cargando via árbol (modo LemonVault)…`,'');
     items = await loadFromTree(repo, tree);
+  }
+
+  // [V1.8] Deduplicar por id antes de cachear (no duplicar elementos)
+  items = dedupeItems(items);
+  if(items._dupCount){
+    log(`  ⚠ ${repo.owner}/${repo.repo}: ${items._dupCount} elemento(s) duplicado(s) omitido(s).`,'warn');
   }
 
   // Guardar en caché
@@ -3277,7 +3365,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.7 — Carga iniciada','sys');
+  log('LemonPlus V1.8 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3442,7 +3530,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.7 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.8 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -4768,7 +4856,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.7 — Performance Report');
+    console.group('🍋 LemonPlus V1.8 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -5073,10 +5161,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V1.7 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V1.8 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V1.7 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V1.8 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
