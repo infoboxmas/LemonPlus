@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.8 Release</title>
+<title>LemonPlus V1.9 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -346,6 +346,14 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 /* cbadge-fmt:  neutral           */
 .cbadge-fmt{ background:rgba(58,74,98,.55); color:var(--dim); }
 /* cbadge-plat: colored by platform (applied inline) */
+/* [V1.9 §5] cbadge-sub: badge de subcategoría, clicable — reemplaza
+   al antiguo badge de tipo (BOOK/FILE) en las tarjetas. */
+.cbadge-sub{
+  background:rgba(250,204,21,.12); color:var(--lemon);
+  cursor:pointer; transition:background .15s, transform .15s;
+}
+.cbadge-sub:hover{ background:rgba(250,204,21,.22); transform:translateY(-1px); }
+.cbadge-sub:focus-visible{ outline:2px solid var(--lemon); outline-offset:1px; }
 
 /* ── SKELETON ───────────────────────────── */
 @keyframes shimmer{
@@ -1333,7 +1341,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.8</span>
+      <span class="logo-ver">V1.9</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1349,7 +1357,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.8 Release</span>
+      <span class="tag" id="tagPhase">V1.9 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1475,7 +1483,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.8 — RELEASE                          ║
+ * ║            LEMONPLUS V1.9 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1559,6 +1567,29 @@ html{ scroll-behavior:smooth; }
  * ║             no existe (sigue solo con metadata.json)          ║
  * ║           · Sin cambios de diseño, interfaz, botón "Abrir" ni ║
  * ║             en el funcionamiento de metadata.json             ║
+ * ║  V1.9     ARQUITECTURA OFICIAL DEFINITIVA de LemonPlus.        ║
+ * ║           Estructura estándar para todo repo futuro:           ║
+ * ║             Categoria/{metadata.json, links.json, archivos}    ║
+ * ║             _system/{manifest.json, config.json, img/}         ║
+ * ║           · §2 Ya NO existe la categoría "Enlaces": un link    ║
+ * ║             de links.json siempre hereda la categoría de la    ║
+ * ║             carpeta donde vive; los links.json globales        ║
+ * ║             (raíz / _system) sin "categoria" propia se omiten  ║
+ * ║             con aviso en consola, en vez de agruparse falso    ║
+ * ║           · §4 Campo opcional "subcategoria" ahora también      ║
+ * ║             soportado en metadata.json (ya existía en          ║
+ * ║             links.json) — tiene prioridad sobre la subcarpeta  ║
+ * ║           · §5 Se elimina el badge de TIPO (BOOK/FILE) de las  ║
+ * ║             tarjetas; en su lugar, badge de subcategoría        ║
+ * ║             clicable (🏷) que filtra dentro de la categoría     ║
+ * ║             actual — con chip para quitar el filtro fácil      ║
+ * ║           · §6 Modal universal: "Información técnica" usa el   ║
+ * ║             MISMO conjunto de 4 campos (Proveedor, Dominio,    ║
+ * ║             Método de carga, Fuente) para cualquier origen —   ║
+ * ║             ya no hay campos exclusivos de GitHub o de link    ║
+ * ║           · §8 Miniaturas centralizadas en _system/img/<cat>/  ║
+ * ║             (estándar de organización, sin cambio de código)   ║
+ * ║           · 100% compatible con LemonPlus V1.1 – V1.8          ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1573,7 +1604,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.8-release',
+  version:          '1.9-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1581,7 +1612,7 @@ const LP = {
   cachePrefix:      'lp10_cache_',
   cacheKeyFavs:     'lp10_favs',
   cacheKeyCombined: 'lp10_combined',
-  cacheSchemaVer:   2, // [V1.8] bump: fuerza recarga real (corrige bug de links.json nunca solicitado por caché stale)
+  cacheSchemaVer:   3, // [V1.9] bump: limpia caché con categoría "Enlaces" (eliminada) e ids sin subcategoria
   retryDelay:       2000,
   repoLoadDelay:    200,
 };
@@ -2378,8 +2409,14 @@ function buildItemsFromManifest(data, ctx){
   if(Array.isArray(data.links)){
     for(const link of data.links){
       const linkName = pickLinkName(link); // [V1.7] titulo || nombre
-      if(!linkName.trim() || !link.url?.trim()) continue;
-      const cat   = (link.categoria || link.category || 'enlaces').trim();
+      // [V1.9 §2] "Enlaces" ya no existe como categoría: si un link
+      // de manifest.json no declara categoría, se omite (con aviso).
+      const cat = (link.categoria || link.category || '').trim();
+      if(!linkName.trim() || !link.url?.trim() || !cat){
+        if(linkName.trim() && link.url?.trim() && !cat)
+          log(`  ⚠ ${ctx.owner}/${ctx.repo}: link "${linkName}" sin categoría — omitido (V1.9 ya no usa "Enlaces").`,'warn');
+        continue;
+      }
       const sub   = (link.subcategoria || link.sub || '').trim();
       const plat  = resolvePlatform(link.plataforma, link.url); // [V1.7]
       const tinfo = detectType(linkName, link.url);
@@ -2547,18 +2584,24 @@ async function loadFromTree(repo, tree){
 
   // 3. links.json en raíz del repo (global, igual que LemonVault)
   // [V1.8] normalizeLinksList() acepta array O mapa por id.
+  // [V1.9 §2] Ya no existe la categoría "Enlaces": un link sin
+  // categoría explícita se omite (con aviso), en lugar de agruparse
+  // en una categoría inventada.
   const rootLinks = normalizeLinksList(linksByPath['links.json']);
   if(rootLinks.length){
-    let rootCount = 0;
+    let rootCount = 0, rootSkipped = 0;
     for(const l of rootLinks){
-      // [V1.7 · MEJORA 4] si no declara categoría, cae en "enlaces"
-      // en lugar de descartarse (mayor compatibilidad).
-      if(pickLinkName(l) && l.url){
-        items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      const cat = (l.categoria || '').trim();
+      if(pickLinkName(l) && l.url && cat){
+        items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
         rootCount++;
+      } else if(pickLinkName(l) && l.url && !cat){
+        rootSkipped++;
       }
     }
     log(`  ✓ ${ctx.owner}/${ctx.repo}: links.json (raíz) cargado — ${rootCount} enlace(s) indexado(s).`,'ok');
+    if(rootSkipped)
+      log(`  ⚠ ${ctx.owner}/${ctx.repo}: ${rootSkipped} link(s) de la raíz sin categoría — omitido(s) (V1.9 ya no usa "Enlaces").`,'warn');
   }
 
   // 4. [V1.8 · CORRECCIÓN] _system/links.json — biblioteca global de
@@ -2572,14 +2615,19 @@ async function loadFromTree(repo, tree){
     // [V1.8] normalizeLinksList() acepta formato mapa (id → objeto)
     // además del array clásico — este es el bug real de V1.7.
     const systemLinks = normalizeLinksList(systemLinksRaw);
-    let systemCount = 0;
+    let systemCount = 0, systemSkipped = 0;
     for(const l of systemLinks){
-      if(pickLinkName(l) && l.url){
-        items.push(buildLinkItem(l, l.categoria || 'enlaces', l.subcategoria||'', ctx, loadedVia, fetchedAt));
+      const cat = (l.categoria || '').trim();
+      if(pickLinkName(l) && l.url && cat){
+        items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
         systemCount++;
+      } else if(pickLinkName(l) && l.url && !cat){
+        systemSkipped++;
       }
     }
     log(`  ✓ ${ctx.owner}/${ctx.repo}: links.json cargado correctamente — ${systemCount} enlace(s) externo(s) indexado(s).`,'ok');
+    if(systemSkipped)
+      log(`  ⚠ ${ctx.owner}/${ctx.repo}: ${systemSkipped} link(s) de _system/links.json sin categoría — omitido(s) (V1.9 ya no usa "Enlaces").`,'warn');
   } else {
     log(`  ℹ ${ctx.owner}/${ctx.repo}: links.json no encontrado. Continuando únicamente con metadata.json.`,'dim');
   }
@@ -2598,12 +2646,16 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
   const plat     = detectPlatform(rawUrl);
   const autoName = f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
   const thumb    = resolveThumb(info.thumbnail, ctx); // [V1.6 · MEJORA 1]
+  // [V1.9 §4] "subcategoria" en metadata.json es opcional: si se
+  // declara, tiene prioridad sobre la subcarpeta física; si no,
+  // se mantiene el comportamiento previo (carpeta = subcategoría).
+  const effSub   = (info.subcategoria && String(info.subcategoria).trim()) || sub;
   return {
-    id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${sub}::${f.name}`,
+    id:       `${ctx.owner}/${ctx.repo}::gh::${cat}::${effSub}::${f.name}`,
     source:   'github',
     name:     info.titulo       || autoName,
     category: cat,
-    sub:      sub,
+    sub:      effSub,
     desc:     info.descripcion  || '',
     format:   info.formato      || tinfo.ext,
     thumb,
@@ -3105,6 +3157,10 @@ function renderCounters(totalFiltered){
   const chips = [];
   if(uiState.category !== 'all')
     chips.push(`<span class="a-chip">${esc(cap(uiState.category))} <span class="a-chip-x" onclick="selectCategory('all')">×</span></span>`);
+  // [V1.9 §5] Chip de subcategoría — clic en la "×" quita solo el
+  // filtro de subcategoría, sin perder la categoría seleccionada.
+  if(uiState.sub && uiState.sub !== '')
+    chips.push(`<span class="a-chip">🏷 ${esc(cap(uiState.sub.replace(/[-_]/g,' ')))} <span class="a-chip-x" onclick="selectSubcategory(uiState.category,'')">×</span></span>`);
   if(uiState.type !== 'all')
     chips.push(`<span class="a-chip">${TYPE_ICONS[uiState.type]||''} ${esc(uiState.type)} <span class="a-chip-x" onclick="selectType('all')">×</span></span>`);
   if(uiState.search.trim())
@@ -3201,8 +3257,8 @@ function renderLibrary(){
 //   ├──────────────────────┤
 //   │ título (2 líneas)    │
 //   │ descripción (2 lín.) │
-//   │ [cat] sub            │
-//   │ [TIPO][FMT][PLAT]    │  ← badges
+//   │ [cat]                │
+//   │ [🏷SUB][FMT][PLAT]   │  ← badges (V1.9: sub reemplaza al de tipo)
 //   └──────────────────────┘
 //
 //   No modifica lógica de filtros ni DB.
@@ -3210,13 +3266,11 @@ function renderLibrary(){
 function renderCard(item, idx = 0){
   const col      = catColorHex(item.category || '');
   const icon     = TYPE_ICONS[item.type]   || '📄';
-  const typeCol  = TYPE_COLORS[item.type]  || '#5a6a85';
   const platCol  = PLAT_COLORS[item.platform] || '#5a6a85';
   const platLbl  = PLAT_CFG[item.platform] || '';
   const catLbl   = cap(item.category || '');
   const subLbl   = item.sub ? cap(item.sub.replace(/[-_]/g,' ')) : '';
   const fmtLbl   = (item.format || item.ext || '').toUpperCase().slice(0, 8);
-  const typeLbl  = (item.type  || '').toUpperCase();
 
   // Stagger de animación — cap en 20 tarjetas (máx 400ms)
   const stagger  = Math.min(idx, 20) * 20;
@@ -3235,10 +3289,18 @@ function renderCard(item, idx = 0){
   const thumbInner = buildThumbBlock(item.thumb, icon, 'thumb-ph', { loadingClass:'thumb-loading' });
 
   // ── Badges ────────────────────────────────
+  // [V1.9 §5] Se elimina el badge de TIPO (BOOK/FILE/…). En su lugar,
+  // si el item tiene subcategoría, se muestra como badge clicable
+  // (🏷) — al hacer clic filtra por esa subcategoría sin salir de la
+  // categoría actual. Si no hay subcategoría, no se muestra badge.
   const badges = [];
-  if(typeLbl)
-    badges.push(`<span class="cbadge" style="color:${typeCol};background:${typeCol}1a">${esc(typeLbl)}</span>`);
-  if(fmtLbl && fmtLbl !== typeLbl)
+  if(subLbl)
+    badges.push(`<span class="cbadge cbadge-sub" role="button" tabindex="0"
+        title="Filtrar por ${esc(subLbl)}"
+        onclick="event.stopPropagation();selectSubcategory('${esc(item.category)}','${esc(item.sub)}')"
+        onkeydown="if(event.key==='Enter'){event.stopPropagation();selectSubcategory('${esc(item.category)}','${esc(item.sub)}')}">
+        🏷 ${esc(subLbl)}</span>`);
+  if(fmtLbl)
     badges.push(`<span class="cbadge cbadge-fmt">${esc(fmtLbl)}</span>`);
   if(platLbl && platLbl !== 'Externo')
     badges.push(`<span class="cbadge" style="color:${platCol};background:${platCol}18">${esc(platLbl)}</span>`);
@@ -3272,7 +3334,6 @@ function renderCard(item, idx = 0){
           style="color:${col};background:${col}18;border:1px solid ${col}35">
           ${esc(catLbl)}
         </span>
-        ${subLbl ? `<span class="card-sub-label" title="${esc(subLbl)}">${esc(subLbl)}</span>` : ''}
       </div>
       <div class="card-badges">${badges.join('')}</div>
     </div>`;
@@ -3365,7 +3426,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.8 — Carga iniciada','sys');
+  log('LemonPlus V1.9 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3530,7 +3591,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.8 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V1.9 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -3768,8 +3829,6 @@ const ModalManager = {
 
     // Origen (_origin puede faltar si el item viene de versiones antiguas de caché)
     const o        = item._origin || {};
-    const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : '—';
-    const pathDisp = o.sourcePath || '—';
     const viaDisp  = o.loadedVia  || '—';
     const domain   = getUrlDomain(item.url || ''); // [V1.6 · MEJORA 7]
 
@@ -3785,21 +3844,16 @@ const ModalManager = {
       ? item.tags.map(t => `<span class="md-tag">${esc(t)}</span>`).join('')
       : `<span class="md-tag md-tag-empty">Sin etiquetas</span>`;
 
-    // [V1.6 · MEJORA 3/7] Sección "Origen" adaptativa: GitHub vs Link.
-    const originRows = isLink
-      ? [
-          row('Proveedor',   esc(platLbl)),
-          row('Dominio',     `<span class="mv-mono">${esc(domain || '—')}</span>`, !domain ? 'mv-muted' : ''),
-          row('Tipo de enlace', esc(typeLbl)),
-          row('Método carga', 'links.json'),
-          row('Fuente',      'Enlace externo'),
-        ]
-      : [
-          row('Repositorio',  `<span class="mv-mono">${esc(repoDisp)}</span>`),
-          row('Ruta',         `<span class="mv-mono">${esc(pathDisp)}</span>`),
-          row('Origen carga', esc(viaDisp)),
-          row('Fuente',       item.source === 'github' ? 'GitHub (archivo)' : '—'),
-        ];
+    // [V1.9 §6] Modal universal — "Información técnica" con el MISMO
+    // conjunto de 4 campos para cualquier origen (item.platform ya es
+    // 'github' para archivos físicos, así que Proveedor/Dominio se
+    // resuelven igual para ambos casos; solo cambia "Fuente").
+    const originRows = [
+      row('Proveedor', esc(platLbl), platLbl === '—' ? 'mv-muted' : ''),
+      row('Dominio',   `<span class="mv-mono">${esc(domain || '—')}</span>`, !domain ? 'mv-muted' : ''),
+      row('Método de carga', esc(viaDisp), viaDisp === '—' ? 'mv-muted' : ''),
+      row('Fuente', isLink ? 'Enlace externo' : (item.source === 'github' ? 'Archivo físico (GitHub)' : '—')),
+    ];
 
     // [V1.7 · MEJORA 1] Descripción con scroll inteligente (mismo
     // patrón que ItemViewer): siempre visible, con fallback y caja
@@ -3840,18 +3894,17 @@ const ModalManager = {
         <div class="md-section-title">Detalles</div>
         <div class="md-meta">
           ${row('Categoría',    esc(item.category  || '—'), !item.category  ? 'mv-muted' : '')}
-          ${row('Subcategoría', esc(item.sub        || '—'), !item.sub       ? 'mv-muted' : '')}
-          ${row('Tipo',         esc(item.type       || '—'))}
+          ${item.sub ? row('Subcategoría', esc(cap(String(item.sub).replace(/[-_]/g,' ')))) : ''}
           ${row('Formato',      esc(fmtLbl))}
           ${row('Plataforma',   esc(platLbl))}
-          ${row('Fecha',        esc(item.fecha      || '—'), !item.fecha     ? 'mv-muted' : '')}
-          ${row('Tamaño',       esc(formatSize(item.size || 0)))}
+          ${item.fecha ? row('Fecha', esc(item.fecha)) : ''}
+          ${item.size ? row('Tamaño', esc(formatSize(item.size))) : ''}
         </div>
       </div>
 
-      <!-- ── Origen (V1.6 · adaptativa) ────── -->
+      <!-- ── Información técnica (V1.9 §6 · unificada) ── -->
       <div class="md-section">
-        <div class="md-section-title">Origen</div>
+        <div class="md-section-title">Información técnica</div>
         <div class="md-meta">
           ${originRows.join('')}
         </div>
@@ -4295,7 +4348,6 @@ const ItemViewer = {
     const o        = item._origin || {};
     const repoDisp = o.repoOwner && o.repoName ? `${o.repoOwner}/${o.repoName}` : 'No disponible';
     const viaDisp  = o.loadedVia  || 'No disponible';
-    const pathDisp = o.sourcePath || 'No disponible';
     const domain   = getUrlDomain(url); // [V1.6 · MEJORA 7]
 
     // ── Colores ───────────────────────────────
@@ -4362,23 +4414,19 @@ const ItemViewer = {
       ? `↗ Abrir en ${esc(platLbl !== 'No disponible' ? platLbl : 'plataforma externa')}`
       : '↗ Abrir archivo';
 
-    // [V1.6 · MEJORA 3/7] Filas de la sección "Origen", 100% adaptativas.
-    // Solo se listan las filas relevantes para el tipo de recurso —
-    // nunca se rellena con "No disponible" un dato que no aplica.
-    const originRows = [];
-    if(isLink){
-      originRows.push(row('Proveedor', platLbl === 'No disponible' ? nvl() : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`));
-      originRows.push(row('Dominio',    domain ? mono(domain) : nvl()));
-      originRows.push(row('Tipo de enlace', esc(typeLbl)));
-      originRows.push(row('Método carga',   'links.json'));
-      originRows.push(row('Fuente',         'Enlace externo'));
-    } else {
-      originRows.push(row('Repositorio',  nvl(repoDisp)));
-      originRows.push(row('Ruta',         repoDisp === 'No disponible' ? nvl() : mono(pathDisp)));
-      originRows.push(row('Método carga', nvl(viaDisp)));
-      originRows.push(row('Fuente',       item.source === 'github' ? 'GitHub (archivo físico)' : 'No disponible'));
-      if(url) originRows.push(row('URL Raw', mono(url)));
-    }
+    // [V1.9 §6] Modal universal — "Información técnica" siempre
+    // expone el MISMO conjunto de 4 campos (Proveedor, Dominio,
+    // Método de carga, Fuente) sin importar si el recurso es un
+    // archivo físico de GitHub o un link externo; solo cambian los
+    // valores. item.platform ya es 'github' para archivos físicos
+    // (detectPlatform reconoce raw.githubusercontent.com), así que
+    // Proveedor/Dominio se resuelven igual para ambos casos.
+    const originRows = [
+      row('Proveedor', platLbl === 'No disponible' ? nvl() : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`),
+      row('Dominio',   domain ? mono(domain) : nvl()),
+      row('Método de carga', nvl(viaDisp)),
+      row('Fuente', isLink ? 'Enlace externo' : (item.source === 'github' ? 'Archivo físico (GitHub)' : 'No disponible')),
+    ];
 
     // ── Build HTML ────────────────────────────
     // [V1.7 · MEJORA 2] El contenido va SOLO a #ivScroll (área con
@@ -4416,22 +4464,24 @@ const ItemViewer = {
         <div class="iv-section-title">Detalles</div>
         <div class="iv-meta">
           ${row('Categoría',    !category    ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : `<span style="color:${col};font-weight:600">${esc(cap(category))}</span>`)}
-          ${row('Subcategoría', !sub         ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : esc(cap(sub.replace(/[-_]/g,' '))))}
-          ${row('Tipo',         `<span style="color:${typeCol};font-weight:600">${esc(typeLbl)}</span>`)}
+          ${sub ? row('Subcategoría', esc(cap(sub.replace(/[-_]/g,' ')))) : ''}
           ${row('Formato',      format === 'NO DISPONIBLE'
             ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`
             : `<span class="iv-badge iv-badge-fmt" style="display:inline-block">${esc(format)}</span>`)}
           ${row('Plataforma',   platLbl === 'No disponible'
             ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>`
             : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`)}
-          ${row('Tamaño',       size === '—' ? `<span class="iv-val-mono" style="opacity:.4">No disponible</span>` : esc(size))}
-          ${row('Fecha',        nvl(fecha))}
+          ${size !== '—' ? row('Tamaño', esc(size)) : ''}
+          ${fecha !== 'No disponible' ? row('Fecha', esc(fecha)) : ''}
         </div>
       </div>
 
-      <!-- Sección: Origen del recurso (V1.6 · adaptativa: GitHub vs Link) -->
+      <!-- Sección: Información técnica (V1.9 §6 · Modal universal:
+           mismos 4 campos para cualquier tipo de recurso, sin
+           adaptar el CONJUNTO de campos según el origen — solo
+           cambian los valores). -->
       <div class="iv-section">
-        <div class="iv-section-title">Origen</div>
+        <div class="iv-section-title">Información técnica</div>
         <div class="iv-meta">
           ${originRows.join('')}
         </div>
@@ -4856,7 +4906,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.8 — Performance Report');
+    console.group('🍋 LemonPlus V1.9 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -5161,10 +5211,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V1.8 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V1.9 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V1.8 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V1.9 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
