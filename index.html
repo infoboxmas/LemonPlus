@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V1.9 Release</title>
+<title>LemonPlus V2 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -350,10 +350,10 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
    al antiguo badge de tipo (BOOK/FILE) en las tarjetas. */
 .cbadge-sub{
   background:rgba(250,204,21,.12); color:var(--lemon);
-  cursor:pointer; transition:background .15s, transform .15s;
-}
-.cbadge-sub:hover{ background:rgba(250,204,21,.22); transform:translateY(-1px); }
-.cbadge-sub:focus-visible{ outline:2px solid var(--lemon); outline-offset:1px; }
+} /* [V2 §3] informativo únicamente — sin cursor/hover de interacción */
+/* [V2 §5] cbadge-pending: aviso de que el archivo físico aún no
+   existe (solo hay metadata.json) — puramente informativo. */
+.cbadge-pending{ background:rgba(96,165,250,.14); color:var(--info); }
 
 /* ── SKELETON ───────────────────────────── */
 @keyframes shimmer{
@@ -420,24 +420,23 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 .sort-select:focus{ border-color:rgba(250,204,21,.4); }
 .sort-select option{ background:var(--surface); }
 
-/* ── FILTROS DE TIPO ────────────────────── */
+/* ── BARRA DE SUBCATEGORÍAS (V2 §1 — reemplaza a "Filtros de Tipo") ── */
 .types-wrap{
   display:flex; gap:5px; align-items:center;
   padding:.55rem 1.25rem; border-bottom:1px solid var(--border);
   overflow-x:auto; scrollbar-width:none; flex-wrap:wrap;
 }
 .types-wrap::-webkit-scrollbar{ display:none; }
-.type-btn{
+.subcat-btn{
   font-family:'Space Mono',monospace; font-size:.57rem; font-weight:700;
   padding:3px 10px; border-radius:6px; border:1px solid var(--border);
   background:transparent; color:var(--muted); cursor:pointer;
   white-space:nowrap; transition:all .15s; flex-shrink:0;
   display:flex; align-items:center; gap:4px;
 }
-.type-btn:hover{ border-color:var(--bh); color:var(--text); }
-.type-btn.active{ background:rgba(250,204,21,.1); border-color:rgba(250,204,21,.4); color:var(--lemon); }
-.type-btn .t-ico{ font-size:.8rem; line-height:1; }
-.type-btn .t-cnt{ opacity:.5; font-size:.52rem; }
+.subcat-btn:hover{ border-color:var(--bh); color:var(--text); }
+.subcat-btn.active{ background:rgba(250,204,21,.1); border-color:rgba(250,204,21,.4); color:var(--lemon); }
+.subcat-btn .t-cnt{ opacity:.5; font-size:.52rem; }
 
 /* ── BARRA DE ESTADO ────────────────────── */
 .counter-bar{
@@ -629,14 +628,7 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
   font-size:.58rem; word-break:break-all;
 }
 
-/* Tags */
-.md-tags{ display:flex; gap:5px; flex-wrap:wrap; }
-.md-tag{
-  font-family:'Space Mono',monospace; font-size:.55rem; font-weight:700;
-  padding:2px 9px; border-radius:99px;
-  background:var(--card); border:1px solid var(--border); color:var(--muted);
-}
-.md-tag-empty{ opacity:.35; }
+/* [V2 §9] Sistema de etiquetas eliminado por completo. */
 
 /* URL display */
 .md-url{
@@ -658,8 +650,9 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 .md-btn{
   font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
   padding:7px 13px; border-radius:8px; cursor:pointer;
-  transition:all .15s; white-space:nowrap; flex-shrink:0;
-  display:flex; align-items:center; gap:5px;
+  transition:all .15s; white-space:nowrap;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  flex:1 1 auto; min-width:96px; /* [V2 §6] uniformidad de botones */
 }
 .md-btn:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
 .md-btn-primary{
@@ -998,13 +991,7 @@ body.modal-open{ overflow:hidden; }
 }
 
 /* Tags */
-.iv-tags{ display:flex; gap:5px; flex-wrap:wrap; }
-.iv-tag{
-  font-family:'Space Mono',monospace; font-size:.55rem; font-weight:700;
-  padding:2px 9px; border-radius:99px;
-  background:var(--card); border:1px solid var(--border); color:var(--muted);
-}
-.iv-tag-empty{ opacity:.35; font-style:italic; }
+/* [V2 §9] Sistema de etiquetas eliminado por completo. */
 
 /* URL */
 .iv-url{
@@ -1030,8 +1017,9 @@ body.modal-open{ overflow:hidden; }
   font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
   padding:8px 14px; border-radius:8px; cursor:pointer;
   transition:all .16s; white-space:nowrap;
-  display:flex; align-items:center; gap:5px;
+  display:flex; align-items:center; justify-content:center; gap:5px;
   line-height:1;
+  flex:1 1 auto; min-width:96px; /* [V2 §6] uniformidad de botones */
 }
 .iv-btn:focus-visible{ outline:2px solid rgba(250,204,21,.5); outline-offset:2px; }
 
@@ -1073,7 +1061,7 @@ body.modal-open{ overflow:hidden; }
   .iv-hero{ height:180px; }
   .iv-hero-title{ font-size:1rem; }
   .iv-actions{ border-radius:0; padding:.85rem 1rem; gap:6px; }
-  .iv-btn{ font-size:.55rem; padding:7px 10px; }
+  .iv-btn{ font-size:.55rem; padding:7px 10px; min-width:78px; }
   .iv-meta{ gap:5px 10px; }
   .iv-val{ font-size:.74rem; }
 }
@@ -1179,38 +1167,9 @@ body.modal-open{ overflow:hidden; }
   padding:1px 6px; border-radius:99px; flex-shrink:0;
 }
 .sb-cat.sb-active .sb-cat-count{ color:var(--text); }
-.sb-cat-arrow{
-  font-size:.55rem; color:var(--dim); flex-shrink:0;
-  transition:transform .18s;
-  display:none; /* solo visible cuando hay subcats */
-}
-.has-subs .sb-cat-arrow{ display:block; }
-.sb-cat.sb-cat-open .sb-cat-arrow{ transform:rotate(90deg); }
-
-/* Subcategorías */
-.sb-subs{
-  display:none;
-  border-bottom:1px solid rgba(30,39,56,.25);
-}
-.sb-subs.sb-subs-open{ display:block; }
-.sb-sub{
-  display:flex; align-items:center; gap:6px;
-  padding:.42rem .85rem .42rem 2.2rem;
-  cursor:pointer; transition:background .14s;
-  font-size:.74rem; color:var(--muted);
-}
-.sb-sub:hover{ background:rgba(255,255,255,.025); color:var(--text); }
-.sb-sub.sb-active{ background:rgba(255,255,255,.035); color:var(--text); font-weight:600; }
-.sb-sub-dot{
-  width:5px; height:5px; border-radius:50%;
-  flex-shrink:0; opacity:.45;
-}
-.sb-sub.sb-active .sb-sub-dot{ opacity:1; }
-.sb-sub-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.sb-sub-count{
-  font-family:'Space Mono',monospace; font-size:.5rem;
-  color:var(--dim); flex-shrink:0;
-}
+/* [V2 §4] Se eliminó por completo la flecha (▶) y el panel expandible
+   de subcategorías del sidebar — las subcategorías ahora viven
+   únicamente en la barra superior (ver .subcat-btn). */
 
 /* Sidebar vacío */
 .sb-empty{
@@ -1341,7 +1300,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V1.9</span>
+      <span class="logo-ver">V2</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1357,7 +1316,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V1.9 Release</span>
+      <span class="tag" id="tagPhase">V2 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1483,7 +1442,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║            LEMONPLUS V1.9 — RELEASE                          ║
+ * ║              LEMONPLUS V2 — RELEASE                          ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1590,6 +1549,28 @@ html{ scroll-behavior:smooth; }
  * ║           · §8 Miniaturas centralizadas en _system/img/<cat>/  ║
  * ║             (estándar de organización, sin cambio de código)   ║
  * ║           · 100% compatible con LemonPlus V1.1 – V1.8          ║
+ * ║  V2       MEJORAS APROBADAS — misma arquitectura de V1.9,      ║
+ * ║           aprobada como estándar definitivo. Solo navegación,  ║
+ * ║           UX y pulido visual.                                  ║
+ * ║           · §1/§2 Barra superior de SUBCATEGORÍAS reemplaza    ║
+ * ║             por completo al filtro de TIPO (BOOK/FILE) —       ║
+ * ║             renderSubcategoryChips(), auto-generada desde      ║
+ * ║             item.sub de la categoría activa. Único lugar       ║
+ * ║             desde el que se filtra por subcategoría            ║
+ * ║           · §3 Badge de subcategoría en tarjetas: ahora es      ║
+ * ║             SOLO informativo (ya no clicable)                  ║
+ * ║           · §4 Sidebar de categorías simplificado: sin flecha  ║
+ * ║             (▶) ni panel expandible de subcategorías           ║
+ * ║           · §5 buildPendingItem(): metadata.json unificado con ║
+ * ║             links.json — una tarjeta aparece aunque el archivo ║
+ * ║             físico todavía no exista (item.source==='pending')║
+ * ║           · §6 Botones uniformes (flex:1, min-width) en visor  ║
+ * ║             y modal; limpieza de estilos                       ║
+ * ║           · §9 Sistema de ETIQUETAS eliminado por completo:    ║
+ * ║             metadata.json, links.json, tarjetas, modal e       ║
+ * ║             índice de búsqueda. Clasificación solo por         ║
+ * ║             categoría/subcategoría                             ║
+ * ║           · 100% compatible con LemonPlus V1.1 – V1.9          ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1604,7 +1585,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '1.9-release',
+  version:          '2.0-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -1612,7 +1593,7 @@ const LP = {
   cachePrefix:      'lp10_cache_',
   cacheKeyFavs:     'lp10_favs',
   cacheKeyCombined: 'lp10_combined',
-  cacheSchemaVer:   3, // [V1.9] bump: limpia caché con categoría "Enlaces" (eliminada) e ids sin subcategoria
+  cacheSchemaVer:   4, // [V2] bump: items "pending" (§5) + etiquetas eliminadas (§9)
   retryDelay:       2000,
   repoLoadDelay:    200,
 };
@@ -1806,7 +1787,12 @@ const OPEN_APP_HINTS = {
 // Helper compartido por ItemViewer y ModalManager.
 function smartOpenResource(item, download){
   const url = item?.url;
-  if(!url){ ToastManager.warn('Sin URL disponible.'); return; }
+  if(!url){
+    ToastManager.warn(item?.source === 'pending'
+      ? 'Este archivo todavía no está disponible.'
+      : 'Sin URL disponible.');
+    return;
+  }
 
   const ext = (item.ext || '').toLowerCase();
 
@@ -1893,11 +1879,8 @@ function pickLinkName(link){
          (link.nombre && String(link.nombre).trim()) ||
          (link._linkKey ? cap(String(link._linkKey).replace(/[-_]+/g,' ').trim()) : '');
 }
-function pickLinkTags(link){
-  if(Array.isArray(link.etiquetas)) return link.etiquetas;
-  if(Array.isArray(link.tags))      return link.tags;
-  return [];
-}
+// [V2 §9] pickLinkTags() eliminada — el sistema de etiquetas ya no
+// existe. La clasificación es únicamente por categoría/subcategoría.
 
 // ══════════════════════════════════════════════
 //   V1.8 — CORRECCIÓN: FORMATO DE links.json
@@ -2398,7 +2381,6 @@ function buildItemsFromManifest(data, ctx){
         type:     tinfo.type,
         ext:      tinfo.raw,
         size:     entry.size         || 0,
-        tags:     Array.isArray(entry.etiquetas) ? entry.etiquetas : [],
         fecha:    entry.fecha        || null,
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:entry.path, loadedVia, fetchedAt },
@@ -2437,7 +2419,6 @@ function buildItemsFromManifest(data, ctx){
         type:     ftype,
         ext:      tinfo.raw,
         size:     0,
-        tags:     pickLinkTags(link), // [V1.7] etiquetas || tags
         fecha:    link.fecha         || null,
         _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                     sourcePath:'manifest.json', loadedVia, fetchedAt },
@@ -2561,6 +2542,14 @@ async function loadFromTree(repo, tree){
       items.push(buildGHItem(f, cat, '', catMeta, ctx, loadedVia, fetchedAt));
     }
 
+    // [V2 §5] Entradas de metadata.json sin archivo físico todavía
+    // ("preparar contenido antes de subir los archivos").
+    const catFileNames = new Set(catFiles.map(f => f.name));
+    for(const key of Object.keys(catMeta)){
+      if(catFileNames.has(key)) continue; // ya se creó arriba desde el archivo real
+      items.push(buildPendingItem(key, catMeta[key], cat, '', ctx, loadedVia, fetchedAt));
+    }
+
     // Links de la categoría
     for(const l of catLinks){
       if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||'', ctx, loadedVia, fetchedAt));
@@ -2576,6 +2565,14 @@ async function loadFromTree(repo, tree){
       for(const f of subFiles){
         items.push(buildGHItem(f, cat, sub, subMeta, ctx, loadedVia, fetchedAt));
       }
+
+      // [V2 §5] Idem para metadata.json de la subcategoría.
+      const subFileNames = new Set(subFiles.map(f => f.name));
+      for(const key of Object.keys(subMeta)){
+        if(subFileNames.has(key)) continue;
+        items.push(buildPendingItem(key, subMeta[key], cat, sub, ctx, loadedVia, fetchedAt));
+      }
+
       for(const l of subLinks){
         if(pickLinkName(l) && l.url) items.push(buildLinkItem(l, cat, l.subcategoria||sub, ctx, loadedVia, fetchedAt));
       }
@@ -2664,10 +2661,44 @@ function buildGHItem(f, cat, sub, meta={}, ctx, loadedVia, fetchedAt){
     type:     tinfo.type,
     ext:      tinfo.raw,
     size:     f.size            || 0,
-    tags:     Array.isArray(info.etiquetas) ? info.etiquetas : [],
     fecha:    info.fecha        || null,
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:f.path, loadedVia, fetchedAt },
+  };
+}
+
+// ══════════════════════════════════════════════
+//   V2 §5 — UNIFICAR metadata.json Y links.json
+// ══════════════════════════════════════════════
+//   Una entrada de metadata.json cuya clave (nombre de archivo) NO
+//   coincide con ningún archivo físico presente en el árbol se
+//   muestra igual como tarjeta — permite preparar contenido (título,
+//   descripción, miniatura, subcategoría) antes de subir el archivo.
+//   La única diferencia real es la acción del botón: al no existir
+//   una URL de archivo válida, "Abrir"/"Descargar" quedan
+//   deshabilitados (mismo mecanismo que ya usan los links sin URL).
+function buildPendingItem(key, info, cat, sub, ctx, loadedVia, fetchedAt){
+  const autoName = key.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+  const tinfo    = detectType(key, '');
+  const thumb    = resolveThumb(info.thumbnail, ctx);
+  const effSub   = (info.subcategoria && String(info.subcategoria).trim()) || sub;
+  return {
+    id:       `${ctx.owner}/${ctx.repo}::pending::${cat}::${effSub}::${key}`,
+    source:   'pending', // [V2 §5] archivo aún no subido — solo metadata.json
+    name:     info.titulo       || autoName,
+    category: cat,
+    sub:      effSub,
+    desc:     info.descripcion  || '',
+    format:   info.formato      || tinfo.ext,
+    thumb,
+    url:      '', // sin archivo físico todavía: Abrir/Descargar quedan deshabilitados
+    platform: 'github',
+    type:     tinfo.type,
+    ext:      tinfo.raw,
+    size:     0,
+    fecha:    info.fecha        || null,
+    _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
+                sourcePath:`${cat}/metadata.json`, loadedVia, fetchedAt },
   };
 }
 
@@ -2691,7 +2722,6 @@ function buildLinkItem(link, cat, sub, ctx, loadedVia, fetchedAt){
     type:     ftype,
     ext:      tinfo.raw,
     size:     0,
-    tags:     pickLinkTags(link), // [V1.7] etiquetas || tags
     fecha:    link.fecha        || null,
     _origin:  { repoOwner:ctx.owner, repoName:ctx.repo, repoBranch:ctx.branch,
                 sourcePath:'links.json', loadedVia, fetchedAt },
@@ -2830,7 +2860,6 @@ const ITEMS_PER_PAGE = 24;
 const uiState = {
   search:   '',
   category: 'all',
-  type:     'all',
   sort:     'name',   // 'name' | 'name-desc' | 'recent' | 'category'
   page:     1,
   favs:     false,    // [4.0] filtro solo favoritos
@@ -2899,9 +2928,8 @@ function applyFilters(){
     const hist     = HistoryManager.getRecent();
     const histIdx  = new Map(hist.map((h, i) => [h.id, i]));
     r = r.filter(i => histIdx.has(i.id));
-    // Aplicar filtros de texto/cat/tipo sobre el subconjunto
+    // Aplicar filtros de texto/cat sobre el subconjunto
     if(uiState.category !== 'all') r = r.filter(i => i.category === uiState.category);
-    if(uiState.type     !== 'all') r = r.filter(i => i.type     === uiState.type);
     if(uiState.search.trim()) r = IndexManager.searchIn(r, uiState.search.trim());
     // Orden descendente por recencia (no usa applySort)
     return r.slice().sort((a, b) => histIdx.get(a.id) - histIdx.get(b.id));
@@ -2915,17 +2943,13 @@ function applyFilters(){
   if(uiState.sub !== '' && uiState.category !== 'all')
     r = r.filter(i => (i.sub || '') === uiState.sub);
 
-  // 4. Tipo
-  if(uiState.type !== 'all')
-    r = r.filter(i => i.type === uiState.type);
-
-  // 5. Texto — normalizado, sin acentos, por palabras [6]
+  // 4. Texto — normalizado, sin acentos, por palabras [6]
   const rawQ = uiState.search.trim();
   if(rawQ){
     r = IndexManager.searchIn(r, rawQ);
   }
 
-  // 6. Ordenamiento (copia, DB intacta)
+  // 5. Ordenamiento (copia, DB intacta)
   return applySort(r);
 }
 
@@ -2951,12 +2975,7 @@ function selectCategory(cat){
   uiState.category = cat;
   uiState.sub      = '';   // [5] resetear subcategoría al cambiar categoría
   uiState.page     = 1;
-  _updateView();
-}
-
-function selectType(type){
-  uiState.type = type;
-  uiState.page = 1;
+  renderSubcategoryChips(); // [V2 §1] el contenido de la barra depende de la categoría
   _updateView();
 }
 
@@ -2976,7 +2995,6 @@ function goToPage(n){
 function clearFilters(){
   uiState.search   = '';
   uiState.category = 'all';
-  uiState.type     = 'all';
   uiState.sort     = 'name';
   uiState.page     = 1;
   uiState.favs     = false;  // [4.0]
@@ -3011,22 +3029,18 @@ function _syncChipStates(){
       btn.style.cssText = '';
     }
   });
-  document.querySelectorAll('.type-btn').forEach(btn => {
-    const active = btn.dataset.type === uiState.type;
+  // [V2 §1] Antes sincronizaba .type-btn contra uiState.type (BOOK/FILE).
+  // Ahora sincroniza los botones de subcategoría contra uiState.sub.
+  document.querySelectorAll('.subcat-btn').forEach(btn => {
+    const active = (btn.dataset.sub || '') === uiState.sub;
     btn.classList.toggle('active', active);
-    if(btn.dataset.type !== 'all'){
-      const col = TYPE_COLORS[btn.dataset.type] || '#5a6a85';
-      btn.style.cssText = active ? `border-color:${col}55;color:${col};background:${col}12;` : '';
-    } else {
-      btn.style.cssText = '';
-    }
   });
 }
 
 // ── RENDERIZAR FILTROS (una vez tras cargar DB) ─
 function renderFilters(){
   renderCategoryChips();
-  renderTypeChips();
+  renderSubcategoryChips(); // [V2 §1] antes: renderTypeChips()
   renderSidebar();   // [5] panel lateral de categorías/subcategorías
 }
 
@@ -3066,43 +3080,54 @@ function renderCategoryChips(){
   }
 }
 
-function renderTypeChips(){
+// ══════════════════════════════════════════════
+//   V2 §1/§2 — BARRA DE SUBCATEGORÍAS
+// ══════════════════════════════════════════════
+//   Reemplaza por completo el antiguo filtro de TIPO (BOOK/FILE).
+//   Se lee automáticamente de item.sub (poblado desde el campo
+//   "subcategoria" de metadata.json / links.json — V1.9 §4) dentro
+//   de la categoría actualmente seleccionada. No requiere
+//   configuración manual: si no hay categoría activa, o esa
+//   categoría no tiene ningún item con subcategoría, la barra queda
+//   vacía. Es el ÚNICO lugar desde el que se filtra por subcategoría
+//   (las tarjetas ya no son clicables para esto — V2 §3).
+function renderSubcategoryChips(){
   const bar = document.getElementById('typesBar');
   if(!bar) return;
 
+  // Sin categoría seleccionada: no hay "barra de subcategorías" que mostrar.
+  if(uiState.category === 'all'){ bar.innerHTML = ''; return; }
+
   const counts = {};
   for(const item of DB){
-    const t = item.type||'unknown';
-    counts[t] = (counts[t]||0) + 1;
+    if(item.category !== uiState.category) continue;
+    if(!item.sub) continue;
+    counts[item.sub] = (counts[item.sub]||0) + 1;
   }
-  const types = Object.keys(counts).sort((a,b) => a.localeCompare(b,'es'));
+  const subs = Object.keys(counts).sort((a,b) => a.localeCompare(b,'es'));
 
-  // Ocultar si hay un solo tipo
-  if(types.length <= 1){ bar.innerHTML = ''; return; }
+  // Sin subcategorías en esta categoría: no mostrar la barra.
+  if(subs.length === 0){ bar.innerHTML = ''; return; }
 
   bar.innerHTML = '';
 
-  // "Todos los tipos"
+  // "Todos" — quita el filtro de subcategoría, mantiene la categoría
   const allBtn = document.createElement('button');
-  allBtn.className = `type-btn${uiState.type==='all' ? ' active' : ''}`;
-  allBtn.dataset.type = 'all';
-  allBtn.innerHTML = `<span class="t-ico">🔤</span> Todos`;
-  allBtn.addEventListener('click', () => selectType('all'));
+  allBtn.className = `subcat-btn${uiState.sub==='' ? ' active' : ''}`;
+  allBtn.dataset.sub = '';
+  allBtn.innerHTML = `Todos`;
+  allBtn.addEventListener('click', () => selectSubcategory(uiState.category, ''));
   bar.appendChild(allBtn);
 
-  for(const type of types){
-    const icon    = TYPE_ICONS[type]  || '📄';
-    const typeCol = TYPE_COLORS[type] || '#5a6a85';
-    const active  = uiState.type === type;
-    const btn     = document.createElement('button');
-    btn.className = `type-btn${active ? ' active' : ''}`;
-    btn.dataset.type = type;
-    btn.style.cssText = active ? `border-color:${typeCol}55;color:${typeCol};background:${typeCol}12;` : '';
+  for(const sub of subs){
+    const active = uiState.sub === sub;
+    const btn    = document.createElement('button');
+    btn.className = `subcat-btn${active ? ' active' : ''}`;
+    btn.dataset.sub = sub;
     btn.innerHTML = `
-      <span class="t-ico">${icon}</span>
-      ${esc(type)}
-      <span class="t-cnt">${counts[type]}</span>`;
-    btn.addEventListener('click', () => selectType(type));
+      🏷 ${esc(cap(sub.replace(/[-_]/g,' ')))}
+      <span class="t-cnt">${counts[sub]}</span>`;
+    btn.addEventListener('click', () => selectSubcategory(uiState.category, sub));
     bar.appendChild(btn);
   }
 }
@@ -3161,8 +3186,6 @@ function renderCounters(totalFiltered){
   // filtro de subcategoría, sin perder la categoría seleccionada.
   if(uiState.sub && uiState.sub !== '')
     chips.push(`<span class="a-chip">🏷 ${esc(cap(uiState.sub.replace(/[-_]/g,' ')))} <span class="a-chip-x" onclick="selectSubcategory(uiState.category,'')">×</span></span>`);
-  if(uiState.type !== 'all')
-    chips.push(`<span class="a-chip">${TYPE_ICONS[uiState.type]||''} ${esc(uiState.type)} <span class="a-chip-x" onclick="selectType('all')">×</span></span>`);
   if(uiState.search.trim())
     chips.push(`<span class="a-chip">"${esc(uiState.search.trim().slice(0,18))}" <span class="a-chip-x" onclick="clearSearch()">×</span></span>`);
   chipsEl.innerHTML = chips.join('');
@@ -3181,7 +3204,7 @@ function renderResults(filtered){
   // ── Estado vacío ──────────────────────────
   if(!filtered.length){
     const hasFilters = uiState.search.trim() || uiState.category!=='all' ||
-                       uiState.type!=='all' || uiState.favs || uiState.recent;
+                       uiState.sub!=='' || uiState.favs || uiState.recent;
     grid.innerHTML = `
       <div class="lib-empty">
         <span class="ico">🔍</span>
@@ -3289,17 +3312,14 @@ function renderCard(item, idx = 0){
   const thumbInner = buildThumbBlock(item.thumb, icon, 'thumb-ph', { loadingClass:'thumb-loading' });
 
   // ── Badges ────────────────────────────────
-  // [V1.9 §5] Se elimina el badge de TIPO (BOOK/FILE/…). En su lugar,
-  // si el item tiene subcategoría, se muestra como badge clicable
-  // (🏷) — al hacer clic filtra por esa subcategoría sin salir de la
-  // categoría actual. Si no hay subcategoría, no se muestra badge.
+  // [V2 §3] El badge de subcategoría es SOLO informativo — ya no es
+  // clicable. Todo el filtrado por subcategoría ocurre exclusivamente
+  // desde la barra superior (renderSubcategoryChips(), V2 §1/§2).
   const badges = [];
+  if(item.source === 'pending')
+    badges.push(`<span class="cbadge cbadge-pending" title="Archivo aún no disponible">⏳ Próximamente</span>`);
   if(subLbl)
-    badges.push(`<span class="cbadge cbadge-sub" role="button" tabindex="0"
-        title="Filtrar por ${esc(subLbl)}"
-        onclick="event.stopPropagation();selectSubcategory('${esc(item.category)}','${esc(item.sub)}')"
-        onkeydown="if(event.key==='Enter'){event.stopPropagation();selectSubcategory('${esc(item.category)}','${esc(item.sub)}')}">
-        🏷 ${esc(subLbl)}</span>`);
+    badges.push(`<span class="cbadge cbadge-sub" title="${esc(subLbl)}">🏷 ${esc(subLbl)}</span>`);
   if(fmtLbl)
     badges.push(`<span class="cbadge cbadge-fmt">${esc(fmtLbl)}</span>`);
   if(platLbl && platLbl !== 'Externo')
@@ -3400,7 +3420,6 @@ async function startLoad(){
   // Resetear UIState completo (incluyendo filtros 4.0 y 5)
   uiState.search   = '';
   uiState.category = 'all';
-  uiState.type     = 'all';
   uiState.sort     = 'name';
   uiState.page     = 1;
   uiState.favs     = false;
@@ -3426,7 +3445,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V1.9 — Carga iniciada','sys');
+  log('LemonPlus V2 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3591,7 +3610,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V1.9 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V2 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -3839,10 +3858,7 @@ const ModalManager = {
     // [V1.6 · MEJORA 4] Miniatura sin recortes (capas duales)
     const thumbHtml = buildThumbBlock(item.thumb, icon, 'md-thumb-icon');
 
-    // Etiquetas
-    const tagsHtml = Array.isArray(item.tags) && item.tags.length
-      ? item.tags.map(t => `<span class="md-tag">${esc(t)}</span>`).join('')
-      : `<span class="md-tag md-tag-empty">Sin etiquetas</span>`;
+    // [V2 §9] Sistema de etiquetas eliminado por completo.
 
     // [V1.9 §6] Modal universal — "Información técnica" con el MISMO
     // conjunto de 4 campos para cualquier origen (item.platform ya es
@@ -3852,7 +3868,7 @@ const ModalManager = {
       row('Proveedor', esc(platLbl), platLbl === '—' ? 'mv-muted' : ''),
       row('Dominio',   `<span class="mv-mono">${esc(domain || '—')}</span>`, !domain ? 'mv-muted' : ''),
       row('Método de carga', esc(viaDisp), viaDisp === '—' ? 'mv-muted' : ''),
-      row('Fuente', isLink ? 'Enlace externo' : (item.source === 'github' ? 'Archivo físico (GitHub)' : '—')),
+      row('Fuente', isLink ? 'Enlace externo' : item.source === 'github' ? 'Archivo físico (GitHub)' : item.source === 'pending' ? 'Próximamente (sin archivo aún)' : '—'),
     ];
 
     // [V1.7 · MEJORA 1] Descripción con scroll inteligente (mismo
@@ -3910,12 +3926,6 @@ const ModalManager = {
         </div>
       </div>
 
-      <!-- ── Etiquetas ─────────────────────── -->
-      <div class="md-section">
-        <div class="md-section-title">Etiquetas</div>
-        <div class="md-tags">${tagsHtml}</div>
-      </div>
-
       <!-- ── URL del recurso ───────────────── -->
       <div class="md-section md-section-last">
         <div class="md-section-title">${isLink ? 'URL original' : 'URL del recurso'}</div>
@@ -3950,7 +3960,7 @@ const ModalManager = {
           aria-pressed="${isFaved}">
           ${isFaved ? '❤ Favorito' : '♡ Favorito'}
         </button>
-        <button class="md-btn md-btn-ghost" style="margin-left:auto"
+        <button class="md-btn md-btn-ghost"
           onclick="ModalManager.close()" aria-label="Cerrar modal">
           ✕ Cerrar
         </button>
@@ -4334,7 +4344,6 @@ const ItemViewer = {
     const platLbl  = PLAT_CFG[platform] || 'No disponible';
     const size     = formatSize(item.size || 0);
     const fecha    = item.fecha    || 'No disponible';
-    const tags     = Array.isArray(item.tags) && item.tags.length ? item.tags : [];
     const url      = item.url      || '';
     const isFaved  = _isFav(item.id || '');
 
@@ -4401,10 +4410,7 @@ const ItemViewer = {
     if(isLink && domain)
       badges.push(`<span class="iv-badge iv-badge-repo">${esc(domain)}</span>`);
 
-    // ── Tags ──────────────────────────────────
-    const tagsHtml = tags.length
-      ? tags.map(t => `<span class="iv-tag">${esc(t)}</span>`).join('')
-      : `<span class="iv-tag iv-tag-empty">Sin etiquetas</span>`;
+    // [V2 §9] Sistema de etiquetas eliminado por completo.
 
     // ── Acciones ─────────────────────────────
     const noUrl = !url;
@@ -4425,7 +4431,7 @@ const ItemViewer = {
       row('Proveedor', platLbl === 'No disponible' ? nvl() : `<span style="color:${platCol};font-weight:600">${esc(platLbl)}</span>`),
       row('Dominio',   domain ? mono(domain) : nvl()),
       row('Método de carga', nvl(viaDisp)),
-      row('Fuente', isLink ? 'Enlace externo' : (item.source === 'github' ? 'Archivo físico (GitHub)' : 'No disponible')),
+      row('Fuente', isLink ? 'Enlace externo' : item.source === 'github' ? 'Archivo físico (GitHub)' : item.source === 'pending' ? 'Próximamente (sin archivo aún)' : 'No disponible'),
     ];
 
     // ── Build HTML ────────────────────────────
@@ -4485,12 +4491,6 @@ const ItemViewer = {
         <div class="iv-meta">
           ${originRows.join('')}
         </div>
-      </div>
-
-      <!-- Sección: Etiquetas -->
-      <div class="iv-section">
-        <div class="iv-section-title">Etiquetas</div>
-        <div class="iv-tags">${tagsHtml}</div>
       </div>
 
       <!-- Sección: URL del recurso -->
@@ -4645,19 +4645,19 @@ const ItemViewer = {
 //   • renderEmpty()         — alias (ya existe en renderResults)
 // ═══════════════════════════════════════════════
 
-// ── ÁRBOL DE CATEGORÍAS / SUBCATEGORÍAS ──────
-//   Construye { cat → { count, icon, color, subs:{sub→count} } }
-//   de un solo recorrido sobre DB.
+// ── ÁRBOL DE CATEGORÍAS ───────────────────────
+//   Construye { cat → { count, icon, color } } de un solo recorrido
+//   sobre DB. [V2 §4] Ya no incluye subcategorías — el sidebar solo
+//   sirve para seleccionar categoría; las subcategorías viven
+//   exclusivamente en la barra superior (renderSubcategoryChips()).
 function _buildCatTree(){
   const tree = {};
   for(const item of DB){
     const cat = item.category || '';
-    const sub = item.sub      || '';
     const typ = item.type     || 'unknown';
-    if(!tree[cat]) tree[cat] = { count:0, types:{}, subs:{} };
+    if(!tree[cat]) tree[cat] = { count:0, types:{} };
     tree[cat].count++;
     tree[cat].types[typ] = (tree[cat].types[typ] || 0) + 1;
-    if(sub) tree[cat].subs[sub] = (tree[cat].subs[sub] || 0) + 1;
   }
   // Derivar icono dominante por categoría
   for(const cat of Object.keys(tree)){
@@ -4671,7 +4671,8 @@ function _buildCatTree(){
 
 // ── RENDER SIDEBAR ────────────────────────────
 //   Construye el panel lateral completo.
-//   Cada categoría puede expandirse para mostrar subcategorías.
+//   [V2 §4] Cada categoría es una fila simple — ya no se expande ni
+//   muestra subcategorías ni flecha (▶). Solo selecciona categoría.
 //   Se llama una vez tras cargar DB (en renderFilters).
 function renderSidebar(){
   const inner = document.getElementById('sidebarInner');
@@ -4699,45 +4700,20 @@ function renderSidebar(){
       <span class="sb-all-count">${DB.length}</span>
     </div>`;
 
-  // ── Una fila por categoría ─────────────────
+  // ── Una fila por categoría (sin flecha, sin subcategorías) ──
   for(const cat of cats){
-    const { count, icon, color, subs } = tree[cat];
-    const subNames  = Object.keys(subs).sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
-    const hasSubs   = subNames.length > 0;
+    const { count, icon, color } = tree[cat];
     const isCatActive = uiState.category === cat;
-    const isOpen    = isCatActive; // expandir si está activa
-    const catId     = `sbcat-${CSS.escape(cat)}`;
-    const subsId    = `sbsubs-${CSS.escape(cat)}`;
 
     html += `
-      <div class="sb-cat${isCatActive ? ' sb-active' : ''}${hasSubs ? ' has-subs' : ''}${isOpen ? ' sb-cat-open' : ''}"
-        id="${catId}"
-        onclick="sbCatClick('${esc(cat)}')"
-        role="button" tabindex="0"
-        aria-expanded="${isOpen}">
+      <div class="sb-cat${isCatActive ? ' sb-active' : ''}"
+        onclick="selectCategory('${esc(cat)}')"
+        role="button" tabindex="0">
         <div class="sb-cat-stripe" style="background:${color}"></div>
         <span class="sb-cat-ico">${icon}</span>
         <span class="sb-cat-name" title="${esc(cap(cat))}">${esc(cap(cat))}</span>
         <span class="sb-cat-count">${count}</span>
-        ${hasSubs ? `<span class="sb-cat-arrow">▶</span>` : ''}
       </div>`;
-
-    if(hasSubs){
-      html += `<div class="sb-subs${isOpen ? ' sb-subs-open' : ''}" id="${subsId}">`;
-      for(const sub of subNames){
-        const subCount  = subs[sub];
-        const isSubActive = isCatActive && uiState.sub === sub;
-        html += `
-          <div class="sb-sub${isSubActive ? ' sb-active' : ''}"
-            onclick="selectSubcategory('${esc(cat)}','${esc(sub)}')"
-            role="button" tabindex="0">
-            <span class="sb-sub-dot" style="background:${color}"></span>
-            <span class="sb-sub-name" title="${esc(cap(sub.replace(/[-_]/g,' ')))}">${esc(cap(sub.replace(/[-_]/g,' ')))}</span>
-            <span class="sb-sub-count">${subCount}</span>
-          </div>`;
-      }
-      html += `</div>`;
-    }
   }
 
   inner.innerHTML = html;
@@ -4750,27 +4726,9 @@ function renderSidebar(){
   });
 }
 
-// ── CLICK EN CATEGORÍA DEL SIDEBAR ───────────
-//   Si ya está activa: togglear expansión de subcategorías.
-//   Si no está activa: activar y expandir.
-function sbCatClick(cat){
-  const wasActive = uiState.category === cat;
-  const catEl  = document.getElementById(`sbcat-${CSS.escape(cat)}`);
-  const subsEl = document.getElementById(`sbsubs-${CSS.escape(cat)}`);
-
-  if(wasActive && subsEl){
-    // Togglear expansión sin cambiar el filtro
-    const isOpen = catEl?.classList.contains('sb-cat-open');
-    catEl?.classList.toggle('sb-cat-open', !isOpen);
-    subsEl.classList.toggle('sb-subs-open', !isOpen);
-    catEl?.setAttribute('aria-expanded', !isOpen);
-    return;
-  }
-  // Activar categoría (resetea sub)
-  selectCategory(cat);
-}
-
 // ── SELECCIONAR SUBCATEGORÍA ─────────────────
+// [V2 §2] Único invocador real: la barra de subcategorías superior
+// y su chip de filtro activo (siempre con uiState.category como cat).
 function selectSubcategory(cat, sub){
   uiState.category = cat;
   uiState.sub      = sub;
@@ -4780,6 +4738,7 @@ function selectSubcategory(cat, sub){
 
 // ── SINCRONIZAR SELECCIÓN EN SIDEBAR ─────────
 //   Actualiza clases activas sin re-renderizar todo el sidebar.
+//   [V2 §4] Simplificado — ya no hay subcategorías que sincronizar.
 //   Llamado por _updateView() en cada interacción.
 function updateSelection(){
   const inner = document.getElementById('sidebarInner');
@@ -4789,33 +4748,10 @@ function updateSelection(){
   const allEl = inner.querySelector('.sb-all');
   if(allEl) allEl.classList.toggle('sb-active', uiState.category === 'all');
 
-  // Sincronizar categorías y subcategorías
+  // Sincronizar categorías
   inner.querySelectorAll('.sb-cat').forEach(catEl => {
-    const cat      = catEl.querySelector('.sb-cat-name')?.title || '';
-    const normCat  = cat.toLowerCase();
-    const isActive = uiState.category === normCat || uiState.category === cat ||
-                     // comparar contra claves originales (mayúsculas)
-                     [...document.querySelectorAll('.sb-cat-name')]
-                       .some(n => n.textContent.toLowerCase() === uiState.category.toLowerCase() &&
-                                  n.closest('.sb-cat') === catEl);
-    catEl.classList.toggle('sb-active', isActive);
-    if(isActive){
-      const subsId = catEl.id.replace('sbcat-','sbsubs-');
-      const subsEl = document.getElementById(subsId);
-      if(subsEl){
-        catEl.classList.add('sb-cat-open');
-        subsEl.classList.add('sb-subs-open');
-        catEl.setAttribute('aria-expanded', 'true');
-      }
-    }
-  });
-
-  // Sincronizar subcategorías activas
-  inner.querySelectorAll('.sb-sub').forEach(subEl => {
-    const subName = subEl.querySelector('.sb-sub-name')?.title?.toLowerCase() || '';
-    const isSubActive = uiState.sub !== '' &&
-      subName === uiState.sub.toLowerCase().replace(/[-_]/g,' ');
-    subEl.classList.toggle('sb-active', isSubActive);
+    const name = catEl.querySelector('.sb-cat-name')?.title?.toLowerCase() || '';
+    catEl.classList.toggle('sb-active', uiState.category.toLowerCase() === name);
   });
 }
 
@@ -4906,7 +4842,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V1.9 — Performance Report');
+    console.group('🍋 LemonPlus V2 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -4930,7 +4866,6 @@ const PersistenceManager = {
       localStorage.setItem(this.KEY, JSON.stringify({
         category: uiState.category,
         sub:      uiState.sub,
-        type:     uiState.type,
         sort:     uiState.sort,
         search:   uiState.search,
       }));
@@ -4952,11 +4887,12 @@ const PersistenceManager = {
 
       if(saved.category) uiState.category = saved.category;
       if(saved.sub)      uiState.sub      = saved.sub;
-      if(saved.type && (saved.type === 'all' ||
-                        DB.some(i=>i.type===saved.type)))
-                         uiState.type      = saved.type;
       if(saved.sort)     uiState.sort     = saved.sort;
       if(saved.search)   uiState.search   = saved.search;
+
+      // [V2 §1] La barra de subcategorías depende de uiState.category —
+      // se renderizó antes de restaurar, hay que refrescarla ahora.
+      renderSubcategoryChips();
 
       // Sincronizar controles de UI
       const si = document.getElementById('searchInput');
@@ -4990,9 +4926,9 @@ const IndexManager = {
 
     for(const item of db){
       // ── Cadena de búsqueda pre-normalizada ──
+      // [V2 §9] etiquetas eliminadas — clasificación solo por categoría/subcategoría
       const parts = [
         item.name, item.desc, item.category, item.sub,
-        ...(Array.isArray(item.tags) ? item.tags : []),
         item.format, item.type,
       ];
       this._searchIdx.set(item.id, _normalizeText(parts.join(' ')));
@@ -5026,12 +4962,10 @@ const IndexManager = {
       // Preferir cadena pre-indexada (O(1)), sino normalizar inline
       const str = this._ready
         ? (this._searchIdx.get(item.id) || _normalizeText([
-            item.name, item.desc, item.category, item.sub,
-            ...(Array.isArray(item.tags) ? item.tags : [])
+            item.name, item.desc, item.category, item.sub
           ].join(' ')))
         : _normalizeText([
-            item.name, item.desc, item.category, item.sub,
-            ...(Array.isArray(item.tags) ? item.tags : [])
+            item.name, item.desc, item.category, item.sub
           ].join(' '));
       return words.every(w => str.includes(w));
     });
@@ -5136,7 +5070,9 @@ const IntegrityChecker = {
       else ids.add(item.id);
 
       // Campos básicos
-      if(!item.url)      noUrl++;
+      // [V2 §5] Un item "pending" (metadata.json sin archivo físico
+      // todavía) NO tiene URL a propósito — no es un error de datos.
+      if(!item.url && item.source !== 'pending') noUrl++;
       if(!item.category) noCat++;
       if(!item.name)     noName++;
       if(item.type && !validTypes.has(item.type)) invalidType++;
@@ -5211,10 +5147,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V1.9 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V2 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V1.9 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V2 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
