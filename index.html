@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LemonPlus V2 Release</title>
+<title>LemonPlus V2.1 Release</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════
@@ -584,10 +584,15 @@ header{position:sticky;top:0;z-index:300;background:rgba(8,11,16,.93);
 }
 /* [V1.7 · MEJORA 1] Caja de descripción con scroll interno (mismo
    patrón que .iv-desc-box) para la sección "Descripción" del modal. */
+/* [V2.1 §2-§5] Altura fija (no max-height) + mismo lenguaje visual
+   que .md-url — ver .iv-desc-box para la explicación completa. */
 .md-desc-box{
+  height:4.7em; /* [V2.1 §2] altura fija ≈ 3 líneas */
   font-size:.78rem; color:var(--muted); line-height:1.6;
   white-space:pre-wrap; word-break:break-word;
-  max-height:140px; overflow-y:auto; padding-right:8px;
+  overflow-y:auto; box-sizing:border-box;
+  background:rgba(6,8,16,.6); border:1px solid var(--border);
+  border-radius:8px; padding:.55rem .7rem;
   scrollbar-width:thin; scrollbar-color:var(--border) transparent;
 }
 .md-desc-box::-webkit-scrollbar{ width:4px; }
@@ -892,16 +897,11 @@ body.modal-open{ overflow:hidden; }
   position:absolute; bottom:0; left:0; right:0; z-index:3;
   padding:1rem 1.4rem 1.1rem;
 }
-.iv-hero-type{
-  display:flex; align-items:center; gap:7px; margin-bottom:.45rem;
-}
-.iv-type-icon{ font-size:1.5rem; line-height:1; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-.iv-type-label{
-  font-family:'Space Mono',monospace; font-size:.58rem; font-weight:700;
-  letter-spacing:.5px; color:rgba(255,255,255,.55); text-transform:uppercase;
-}
+/* [V2.1 §1] Se elimina la etiqueta de tipo (BOOK/FILE) que aparecía
+   encima del título — información redundante con Categoría/
+   Subcategoría/Formato/Plataforma, ya visibles en "Detalles". */
 .iv-hero-title{
-  font-size:1.18rem; font-weight:700; line-height:1.3;
+  font-size:1.3rem; font-weight:700; line-height:1.3;
   color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
@@ -930,10 +930,22 @@ body.modal-open{ overflow:hidden; }
   padding:.85rem 1.4rem;
   border-bottom:1px solid rgba(30,39,56,.5);
 }
+/* [V2.1 §2-§5] "Cajón" de lectura de altura FIJA (no max-height: la
+   caja mide siempre lo mismo, tenga la descripción 1 línea o 50).
+   ~3 líneas de texto con la tipografía actual (4.8em ≈ 3 × line-height
+   de 1.6em). Si el contenido cabe, no aparece scrollbar (comportamiento
+   nativo de overflow:auto); si no cabe, el scroll queda contenido
+   DENTRO de esta caja — el modal nunca crece. Mismo lenguaje visual
+   que .iv-url (fondo diferenciado + borde + radio ya usados en el
+   resto de LemonPlus) para que no parezca un campo editable, solo un
+   área de lectura. */
 .iv-desc-box{
+  height:4.8em; /* [V2.1 §2] altura fija, no max-height */
   font-size:.82rem; color:var(--muted); line-height:1.6;
   white-space:pre-wrap; word-break:break-word;
-  max-height:160px; overflow-y:auto; padding-right:8px;
+  overflow-y:auto; box-sizing:border-box;
+  background:rgba(6,8,16,.6); border:1px solid var(--border);
+  border-radius:8px; padding:.6rem .75rem;
   scrollbar-width:thin; scrollbar-color:var(--border) transparent;
 }
 .iv-desc-box::-webkit-scrollbar{ width:4px; }
@@ -1300,7 +1312,7 @@ html{ scroll-behavior:smooth; }
     <div class="logo-icon">🍋</div>
     <div class="logo-name">
       <span>LemonPlus</span>
-      <span class="logo-ver">V2</span>
+      <span class="logo-ver">V2.1</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -1316,7 +1328,7 @@ html{ scroll-behavior:smooth; }
   <div class="panel">
     <div class="panel-head">
       <h2>🍋 Biblioteca global</h2>
-      <span class="tag" id="tagPhase">V2 Release</span>
+      <span class="tag" id="tagPhase">V2.1 Release</span>
     </div>
     <div class="panel-body">
       <div class="summary-grid">
@@ -1442,7 +1454,7 @@ html{ scroll-behavior:smooth; }
 <script>
 /*
  * ╔═══════════════════════════════════════════════════════════════╗
- * ║              LEMONPLUS V2 — RELEASE                          ║
+ * ║             LEMONPLUS V2.1 — RELEASE                         ║
  * ║   Centro de Control y Biblioteca Unificada Multi-Repositorio  ║
  * ║   Compatible con GitHub Pages · Sin frameworks               ║
  * ╠═══════════════════════════════════════════════════════════════╣
@@ -1571,6 +1583,27 @@ html{ scroll-behavior:smooth; }
  * ║             índice de búsqueda. Clasificación solo por         ║
  * ║             categoría/subcategoría                             ║
  * ║           · 100% compatible con LemonPlus V1.1 – V1.9          ║
+ * ║  V2.1     PULIDO DEL MODAL — solo visual, sin tocar             ║
+ * ║           arquitectura/categorías/subcategorías/repos.          ║
+ * ║           · §1 Se elimina la etiqueta BOOK/FILE encima del      ║
+ * ║             título — el título es ahora el único elemento del  ║
+ * ║             encabezado, sin espacio vacío residual              ║
+ * ║           · §2-§4 .iv-desc-box / .md-desc-box: altura FIJA      ║
+ * ║             (height:4.8em, no max-height) ≈ 3 líneas — el       ║
+ * ║             cajón mide SIEMPRE lo mismo, la descripción sea     ║
+ * ║             corta o larga. El modal ya no cambia de tamaño;     ║
+ * ║             portada, detalles y botones quedan siempre en la   ║
+ * ║             misma posición                                      ║
+ * ║           · §3 Scroll interno automático solo dentro del cajón  ║
+ * ║             de descripción cuando el texto excede su altura     ║
+ * ║             (comportamiento nativo overflow:auto — sin          ║
+ * ║             scrollbar cuando el texto cabe)                     ║
+ * ║           · §5 Cajón con el mismo lenguaje visual que .iv-url   ║
+ * ║             (fondo diferenciado, borde y radio ya usados en     ║
+ * ║             LemonPlus) — área de lectura, no un campo editable  ║
+ * ║           · §6 Altura en "em" (relativa a su propio font-size)  ║
+ * ║             → consistente en PC, tablet y celular               ║
+ * ║           · 100% compatible con LemonPlus V1.1 – V2             ║
  * ╠═══════════════════════════════════════════════════════════════╣
  * ║  ARQUITECTURA                                                 ║
  * ║  • Single-file SPA — HTML + CSS + JS vanilla                  ║
@@ -1585,7 +1618,7 @@ html{ scroll-behavior:smooth; }
 
 // ── CONSTANTES ───────────────────────────────
 const LP = {
-  version:          '2.0-release',
+  version:          '2.1-release',
   configPath:       '_system/repositories.json',
   configVersion:    1,
   manifestVersion:  1,
@@ -3445,7 +3478,7 @@ async function startLoad(){
   updateStats({ stTotal:'—', stRepos:'—', stOk:'—', stCached:'—', stCats:'—', stApiCalls:'—' });
 
   log('══════════════════════════════','sys');
-  log('LemonPlus V2 — Carga iniciada','sys');
+  log('LemonPlus V2.1 — Carga iniciada','sys');
   log('══════════════════════════════','sys');
 
   // ── FASE 1: Configuración ──────────────────
@@ -3610,7 +3643,7 @@ async function startLoad(){
   }
 
   log('══════════════════════════════','sys');
-  log('LEMONPLUS V2 RELEASE — Biblioteca lista.','sys');
+  log('LEMONPLUS V2.1 RELEASE — Biblioteca lista.','sys');
   log('══════════════════════════════','sys');
   if(DEBUG) PerfMonitor.report();
   else debugLog('Carga completa. PerfMonitor disponible en consola.');
@@ -4448,10 +4481,6 @@ const ItemViewer = {
         ${heroImg}
         <div class="iv-hero-gradient"></div>
         <div class="iv-hero-overlay">
-          <div class="iv-hero-type">
-            <span class="iv-type-icon">${icon}</span>
-            <span class="iv-type-label">${esc(typeLbl)}</span>
-          </div>
           <div class="iv-hero-title" id="ivTitle">${esc(name)}</div>
         </div>
       </div>
@@ -4842,7 +4871,7 @@ const PerfMonitor = {
       debugLog('PerfMonitor: establece DEBUG=true para ver el informe completo.');
       return;
     }
-    console.group('🍋 LemonPlus V2 — Performance Report');
+    console.group('🍋 LemonPlus V2.1 — Performance Report');
     console.table({ ...this._data });
     console.log(
       `%c📦 DB size (aprox): ${DB.length ? (JSON.stringify(DB).length / 1024).toFixed(1) : 0} KB`,
@@ -5147,10 +5176,10 @@ document.addEventListener('DOMContentLoaded', function _lpBoot(){
   renderFavCount();        // restaurar badge ☆/★ desde localStorage
 
   // ── 5. Carga principal ───────────────────────
-  debugLog('LemonPlus V2 Release — DOM listo. Arrancando…');
+  debugLog('LemonPlus V2.1 Release — DOM listo. Arrancando…');
   startLoad();
 
-  debugLog('LemonPlus V2 Release — Módulos disponibles:', {
+  debugLog('LemonPlus V2.1 Release — Módulos disponibles:', {
     LP, ToastManager, ModalManager, ItemViewer,
     HistoryManager, PerfMonitor, PersistenceManager,
     IndexManager, LazyRenderer, IntegrityChecker,
